@@ -75,7 +75,7 @@
 html.locked{overflow:hidden}
 html,body{background:var(--bg);color:var(--ink)}
 body{margin:0;padding:0;font-family:var(--font);font-size:18px;-webkit-font-smoothing:antialiased}
-#scroller{height:460vh}
+#scroller{height:820vh}
 #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%)}
 #world{transition:opacity .3s} #world.switch{opacity:0}
 #scene{width:100%;height:100%;display:block;font-family:var(--font);user-select:none;-webkit-user-select:none}
@@ -117,18 +117,19 @@ body.single .lm:not(.gone){cursor:pointer}
 .sign rect{fill:var(--sign);stroke:var(--sign-line);stroke-width:1;vector-effect:non-scaling-stroke}
 .sign text{fill:var(--sign-ink)}
 .sign .y{font-weight:600}
+.sign .n{opacity:.6}
 .sign .g{fill:var(--gain)}
 .lm .l{fill:var(--lm-l)} .lm .r{fill:var(--lm-r)} .lm .t{fill:var(--lm-top)} .lm .roof{fill:var(--lm-roof)}
 .lm polygon{stroke:var(--lm-edge);stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.lm .win{stroke:var(--lm-edge);stroke-width:.5;vector-effect:non-scaling-stroke;opacity:.55}
+.lm .win{stroke:var(--lm-edge);stroke-width:.5;vector-effect:non-scaling-stroke;stroke-opacity:.55}
 .lm .field{fill:var(--field);stroke:none}
 .lm .fl{fill:none;stroke:var(--field-line);stroke-width:1;vector-effect:non-scaling-stroke}
 .lm .water{fill:var(--water);stroke:none}
 .lm .rock-l{fill:var(--rock-l)} .lm .rock-r{fill:var(--rock-r)}
-.lm .mt{stroke-width:.6} .lm .ridge{fill:none;stroke:var(--lm-edge);stroke-width:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;opacity:.7}
+.lm .mt{stroke-width:.6} .lm .ridge{fill:none;stroke:var(--lm-edge);stroke-width:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-opacity:.7}
 .lm .snow{fill:var(--snow);stroke:none}
 .lm .jet{fill:var(--jet);stroke:var(--lm-edge);stroke-width:.5}
-.lm .spray{fill:var(--jet);stroke:none;opacity:.6}
+.lm .spray{fill:var(--jet);stroke:none;fill-opacity:.6}
 .lm .l.tr{fill:var(--train-l)} .lm .r.tr{fill:var(--train-r)} .lm .t.tr{fill:var(--train-t)}
 .lm.bund .l{fill:#e2dccd} .lm.bund .r{fill:#c7bfac} .lm.bund .t{fill:#bfc4c4} .lm.bund .bwin{fill:#7d878b;stroke:none}
 .lm.bund .mroof{fill:#79838a} .lm.bund .mroof.r{fill:#646e75} .lm.bund .roofp{fill:#9aa2a4}
@@ -137,7 +138,7 @@ body.single .lm:not(.gone){cursor:pointer}
 .lm.bund .cornice{stroke:#b8af99;stroke-width:1;vector-effect:non-scaling-stroke} .lm.bund .cross{stroke:#c9a646;stroke-width:2;vector-effect:non-scaling-stroke}
 .lm .twin{fill:var(--twin);stroke:none}
 /* landmark colours: muted, flat, one light and one darker side each */
-.lm.prime .l{fill:#72bbbe} .lm.prime .r{fill:#4f9ca2} .lm.prime .c{fill:#60abaf} .lm.prime .t{fill:#acd5d6} .lm.prime .edge{fill:#2c5a5f} .lm.prime .win{stroke:#2f7078;opacity:.4}
+.lm.prime .l{fill:#72bbbe} .lm.prime .r{fill:#4f9ca2} .lm.prime .c{fill:#60abaf} .lm.prime .t{fill:#acd5d6} .lm.prime .edge{fill:#2c5a5f} .lm.prime .win{stroke:#2f7078;stroke-opacity:.4}
 .lm.gross .l{fill:#e7dcc2} .lm.gross .r{fill:#ccbd9c} .lm.gross .t{fill:#f1e8d5} .lm.gross .roof{fill:#8a6450} .lm.gross .roofb{fill:#6f4f3f}
 .lm.gross .oct.l,.lm.gross .cap.l{fill:#eee5cf} .lm.gross .oct.r,.lm.gross .cap.r{fill:#d6c8a8} .lm.gross .gwin{fill:#8b8f8c;stroke:none}
 .lm.gross .cornice{stroke:#b9a986;stroke-width:1;vector-effect:non-scaling-stroke} .lm.gross .finial{stroke:#9c8a62;stroke-width:1.5;vector-effect:non-scaling-stroke}
@@ -145,24 +146,24 @@ body.single .lm:not(.gone){cursor:pointer}
 .lm.jet .water{fill:#b5d8e6}
 .lm.jet .jetty{fill:#d8d3c8} .lm.jet .l.jetty{fill:#cfc9bc} .lm.jet .r.jetty{fill:#bdb6a8}
 .lm.jet .lighthouse{fill:#f4f2ee} .lm.jet .r.lighthouse{fill:#dedad3} .lm.jet .roof{fill:#5f8f78}
-.lm.jet .veil{fill:#ffffff;stroke:none;opacity:.35} .lm.jet .foam{fill:#ffffff;stroke:none;opacity:.8}
-.lm.jet .mist{fill:#ffffff;stroke:none;opacity:.55}
+.lm.jet .veil{fill:#ffffff;stroke:none;fill-opacity:.35} .lm.jet .foam{fill:#ffffff;stroke:none;fill-opacity:.8}
+.lm.jet .mist{fill:#ffffff;stroke:none;fill-opacity:.55}
 .lm.bridge .water{fill:#b8d8de} .lm.bridge .l{fill:#c09468} .lm.bridge .r{fill:#9b7350} .lm.bridge .t{fill:#8e4a36} .lm.bridge .roof{fill:#ad5c43}
-.lm.bridge .stone.l{fill:#dfcca6} .lm.bridge .stone.r{fill:#c3ad86} .lm.bridge .troof{fill:#a35640} .lm.bridge .troof.dk{fill:#7f3f2d} .lm.bridge .win{stroke:#7b5a3a;opacity:.9}
-.lm.hb .l{fill:#e4d9c5} .lm.hb .r{fill:#cabda5} .lm.hb .t{fill:#eee6d8} .lm.hb .roof{fill:#7c878d} .lm.hb .win{stroke:#9c8e76;opacity:.9}
+.lm.bridge .stone.l{fill:#dfcca6} .lm.bridge .stone.r{fill:#c3ad86} .lm.bridge .troof{fill:#a35640} .lm.bridge .troof.dk{fill:#7f3f2d} .lm.bridge .win{stroke:#7b5a3a;stroke-opacity:.9}
+.lm.hb .l{fill:#e4d9c5} .lm.hb .r{fill:#cabda5} .lm.hb .t{fill:#eee6d8} .lm.hb .roof{fill:#7c878d} .lm.hb .win{stroke:#9c8e76;stroke-opacity:.9}
 .lm.hb .roofb{fill:#6b767c} .lm.hb .hwin{fill:#8f9aa0;stroke:#7d6f5a;stroke-width:.5} .lm.hb .sky{fill:#cfe4ec;stroke:#9fb6bf;stroke-width:.5}
 .lm.zhdk .l{fill:#c4c8c9} .lm.zhdk .r{fill:#a9aeb0} .lm.zhdk .t{fill:#e0e2e2}
-.lm.zhdk .fin{stroke:#959b9d;stroke-width:.5;vector-effect:non-scaling-stroke;opacity:.6}
-.lm.zhdk .band{fill:#7a858a;stroke:none;opacity:.75} .lm.zhdk .plinth{fill:#eeede9;stroke:none} .lm.zhdk .green{fill:#86c4ab;stroke:none}
+.lm.zhdk .fin{stroke:#959b9d;stroke-width:.5;vector-effect:non-scaling-stroke;stroke-opacity:.6}
+.lm.zhdk .band{fill:#7a858a;stroke:none;fill-opacity:.75} .lm.zhdk .plinth{fill:#eeede9;stroke:none} .lm.zhdk .green{fill:#86c4ab;stroke:none}
 /* Year blocks (yb), one block per decade (db), one block for everything (tb): only the current view's blocks are visible */
-body:not(.total) .tb,body:not(.decade) .db,body.total .yb,body.decade .yb{opacity:0;pointer-events:none}
+body:not(.total) .tb,body:not(.decade) .db,body.total .yb,body.decade .yb,body.pick .yb:not(.pk){opacity:0;pointer-events:none}
 /* Timeline: no landmarks, except the one next to a block in the single view */
 body.timeline:not(.single) .lm,body.timeline:not(.single) .lsh{opacity:0;pointer-events:none}
 
 /* frosted glass for buttons and pop-up windows */
-#order,#glBtn,.pill,.round,#info,.intro,#skip{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
+#order,#glBtn,#yrBtn,.pill,.round,#info,.intro,#skip,#hint{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
   -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-#order,#glBtn,.pill,.round,#skip{transition:background .25s,box-shadow .25s,transform .25s,--g .35s}
+#order,#glBtn,#yrBtn,.pill,.round,#skip{transition:background .25s,box-shadow .25s,transform .25s,--g .35s}
 /* A glow in the colour of the light ice blocks shines through the frosted glass where the cursor is.
    --mx/--my: cursor position inside the element (set by script), --g: glow strength 0…1 (fades in and out) */
 @property --g{syntax:'<number>';inherits:false;initial-value:0}
@@ -171,7 +172,7 @@ body.timeline:not(.single) .lm,body.timeline:not(.single) .lsh{opacity:0;pointer
 .glow:hover{background:var(--glow),var(--glass-hover)!important}
 .glow.hot{--g:1}
 
-#order:hover,#glBtn:hover,.pill:hover,.round:hover,#skip:hover{background:var(--glass-hover);transform:translateY(-1px)}
+#order:hover,#glBtn:hover,#yrBtn:hover,.pill:hover,.round:hover,#skip:hover,#hint:hover{background:var(--glass-hover);transform:translateY(-1px)}
 
 /* overlay text */
 .intro{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px),4vw) + 18px);top:calc(env(safe-area-inset-top,0px) + clamp(20px,6vh,64px));
@@ -181,15 +182,31 @@ body.timeline:not(.single) .lm,body.timeline:not(.single) .lsh{opacity:0;pointer
 .intro.on{opacity:1;transform:none}
 .intro .kicker{display:block;font-size:.55em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5em;font-weight:500}
 .intro b{font-weight:600;color:var(--accent)}
-#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translateX(-50%);font-size:18px;color:var(--muted);transition:opacity .4s;pointer-events:none;text-shadow:0 0 8px var(--bg)}
-#hint.hide{opacity:0}
+/* the "scroll on" button at the bottom and the step dots on the right: always visible during the intro */
+#hint{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);
+  font:inherit;font-size:clamp(17px,1.6vw,20px);color:var(--ink);border-radius:999px;padding:10px 22px 10px 24px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:12px;white-space:nowrap;transition:opacity .4s,background .25s,box-shadow .25s}
+#hint .arr{display:inline-block;font-size:1.25em;line-height:1;color:var(--accent);animation:bob 1.6s ease-in-out infinite}
+#hint .cnt{font-size:.8em;color:var(--muted);font-variant-numeric:tabular-nums}
+@keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+#isteps{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;transition:opacity .4s}
+#isteps button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 4px;font-size:15px;color:var(--muted)}
+#isteps .lab{opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;white-space:nowrap;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
+#isteps button:hover .lab,#isteps button:focus-visible .lab,#isteps button.on .lab{opacity:1;transform:none}
+#isteps button.on .lab{color:var(--ink);font-weight:500}
+#isteps .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:transparent;transition:background .25s,transform .25s}
+#isteps button.seen .dot{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+#isteps button.on .dot{background:var(--accent);transform:scale(1.35)}
+body.free #hint,body.free #isteps{opacity:0;pointer-events:none}
+@media (max-width:640px){#isteps .lab{display:none}}
+@media (prefers-reduced-motion:reduce){#hint .arr{animation:none}}
 
 #controls{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;
   opacity:0;pointer-events:none;transition:opacity .5s;max-width:calc(100vw - 32px)}
 body.free #controls{opacity:1;pointer-events:auto}
 #controls label{font-size:clamp(20px,2vw,28px)}
 .selectwrap{position:relative}
-#order,#glBtn,.pill{appearance:none;-webkit-appearance:none;font:inherit;font-size:clamp(18px,1.8vw,24px);color:var(--ink);border-radius:999px;padding:8px 50px 8px 20px;cursor:pointer}
+#order,#glBtn,#yrBtn,.pill{appearance:none;-webkit-appearance:none;font:inherit;font-size:clamp(18px,1.8vw,24px);color:var(--ink);border-radius:999px;padding:8px 50px 8px 20px;cursor:pointer}
 .pill{padding:8px 20px}
 .selectwrap::after{content:"";position:absolute;right:20px;top:24px;width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .25s}
 .selectwrap.open::after{transform:translateY(-20%) rotate(-135deg)}
@@ -203,23 +220,39 @@ body.free #controls{opacity:1;pointer-events:auto}
 .selectwrap.open .dd-list{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,--g .35s}
 .dd-list li{font-size:clamp(17px,1.6vw,21px);padding:9px 40px 9px 16px;border-radius:16px;cursor:pointer;white-space:nowrap;position:relative;outline:none;transition:background .15s}
 .dd-list li:hover,.dd-list li:focus-visible{background:var(--glass-hover)}
+/* each row of an open menu has its own glow, like a button; the row under the cursor stays see-through so the glow is not covered */
+.dd-list li{transition:background .15s,--g .35s}
+.dd-list li.glow{background:var(--glow)!important}
+.dd-list li.glow:hover,.dd-list li.glow:focus-visible{background:var(--glow),var(--glass-inner)!important}
+.dd-list li.dd-all{margin-bottom:6px}
+.dd-list li.dd-all::before{content:"";position:absolute;left:16px;right:16px;bottom:-4px;border-bottom:1px solid var(--glass-line)}
 .dd-list li:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .dd-list li[aria-selected="true"]{font-weight:600}
 .dd-list li[aria-selected="true"]::after{content:"";position:absolute;right:16px;top:50%;width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:translateY(-65%) rotate(45deg)}
 .round{width:44px;height:44px;border-radius:50%;color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#tip{font-size:16px;color:var(--muted);width:100%}
-#legend{display:flex;gap:18px;font-size:15px;color:var(--muted);width:100%;margin-top:-4px}
+#tip{font-size:19px;color:var(--muted);width:100%}
+#legend{display:flex;gap:22px;font-size:18px;color:var(--muted);width:100%;margin-top:-4px}
 #legend span{display:inline-flex;align-items:center;gap:7px}
-#legend .sw{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid var(--ice-edge)}
+#legend .sw{width:17px;height:17px;border-radius:4px;display:inline-block;border:1px solid var(--ice-edge)}
 #legend .sw.loss{background:linear-gradient(135deg,var(--ice-l1),var(--ice-r2))}
 #legend .sw.gain{background:linear-gradient(135deg,var(--gain-l1),var(--gain-r2));border-color:var(--gain-edge)}
 #back{display:none}
 /* previous / next year, only in the single view of the timeline */
 #nav{display:none;gap:8px}
-body.single.timeline #nav{display:inline-flex}
+body.single.timeline #nav,body.single.pick #nav{display:inline-flex}
+/* "All glaciers": one block, the year is chosen instead of the order */
+#yrLabel,#yrWrap,#yrNav{display:none}
+body.pick #yrLabel,body.pick #yrWrap{display:inline-block}
+body.pick #yrNav{display:inline-flex;gap:8px}
+body.pick #orderLabel,body.pick #orderWrap{display:none}
+body.single #yrNav,body.single #yrLabel,body.single #yrWrap{display:none}
+#yrBtn{text-align:left;min-width:6.5em}
+#yrList{max-height:min(60vh,460px);overflow-y:auto}
+#yrNav .pill:disabled{opacity:.4;cursor:default;transform:none}
 .pill:disabled{opacity:.35;cursor:default;transform:none}
 body.single #back{display:inline-block}
+body.nolegend #legend{display:none}
 body.single #controls label,body.single .selectwrap,body.single #tip,body.single #legend{display:none}
 
 #zoom{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .5s}
@@ -294,15 +327,25 @@ footer a{color:inherit}
 <div id="scroller" aria-hidden="true"></div>
 
 <p class="intro" data-step="0"><span class="kicker">Rhône Glacier · 2022</span>In a single year, the Rhône Glacier lost <b>44.7 million cubic metres</b> of ice. Pressed into one block, that would be a cube with edges <b>355 metres</b> long.</p>
-<p class="intro" data-step="1"><span class="kicker">For comparison, at the same scale</span>Zurich’s Prime Tower is 126 metres tall. The Grossmünster reaches about 62 metres to the tips of its towers. In front lies a football pitch, 105 × 68 metres.</p>
-<p class="intro" data-step="2"><span class="kicker">45 measured years</span>Each block is one year. GLAMOS measured the Rhône Glacier from 1885 to 1909 and from 2007 to 2026. In five years the glacier grew: those blocks are dark blue.</p>
-<div id="hint">Scroll down to zoom out ↓</div>
+<p class="intro" data-step="1"><span class="kicker">Next to it, at the same scale</span>Zurich’s Prime Tower is 126 metres tall. It would take <b>almost three</b> of them stacked up to reach the top of the cube. The Grossmünster’s towers reach not even a fifth of the way.</p>
+<p class="intro" data-step="2"><span class="kicker">Longer than the Federal Palace</span>The Federal Palace in Bern is about <b>300 metres</b> long. Each edge of the cube is longer still.</p>
+<p class="intro" data-step="3"><span class="kicker">Room on top</span>A football pitch measures 105 × 68 metres. The top of the cube alone would hold <b>17 football pitches</b>.</p>
+<p class="intro" data-step="4"><span class="kicker">45 measured years</span>Each block is one year. GLAMOS measured the Rhône Glacier from 1885 to 1909 and from 2007 to 2026. In five years the glacier grew: those blocks are dark blue.</p>
+<nav id="isteps" aria-label="Intro steps">
+  <button type="button"><span class="lab">One year of ice</span><span class="dot"></span></button>
+  <button type="button"><span class="lab">Prime Tower</span><span class="dot"></span></button>
+  <button type="button"><span class="lab">Federal Palace</span><span class="dot"></span></button>
+  <button type="button"><span class="lab">Football pitch</span><span class="dot"></span></button>
+  <button type="button"><span class="lab">All years</span><span class="dot"></span></button>
+</nav>
+<button id="hint" type="button"><span class="ht">Scroll to continue</span><span class="arr" aria-hidden="true">↓</span><span class="cnt">1 / 5</span></button>
 
 <div id="controls">
   <label id="glLabel">Glacier</label>
   <span class="selectwrap" id="glWrap">
     <button type="button" id="glBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="glLabel glBtn">Rhône</button>
     <ul class="dd-list" id="glList" role="listbox" aria-labelledby="glLabel">
+      <li role="option" tabindex="-1" data-v="all" aria-selected="false" class="dd-all">All glaciers</li>
       <li role="option" tabindex="-1" data-v="aletsch" aria-selected="false">Aletsch</li>
       <li role="option" tabindex="-1" data-v="corbassiere" aria-selected="false">Corbassière</li>
       <li role="option" tabindex="-1" data-v="rhone" aria-selected="true">Rhône</li>
@@ -322,6 +365,12 @@ footer a{color:inherit}
     </ul>
   </span>
   <button class="pill" id="back" type="button">← All years</button>
+  <label id="yrLabel">Year</label>
+  <span class="selectwrap" id="yrWrap">
+    <button type="button" id="yrBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="yrLabel yrBtn">2026</button>
+    <ul class="dd-list" id="yrList" role="listbox" aria-labelledby="yrLabel"></ul>
+  </span>
+  <span id="yrNav"><button class="pill" id="yrPrev" type="button" aria-label="Previous year">‹</button><button class="pill" id="yrNext" type="button" aria-label="Next year">›</button></span>
   <span id="nav"><button class="pill" id="prevb" type="button" aria-label="Previous year">‹</button><button class="pill" id="nextb" type="button" aria-label="Next year">›</button></span>
   <button class="round" id="about" type="button" aria-label="How this was calculated">i</button>
   <span id="tip">Click a block to see it on its own, next to a Swiss landmark.</span>
@@ -354,13 +403,28 @@ const GLACIERS={
   findel:{id:'B56-03',name:'Findel Glacier',short:'Findel',raw:[[2005,"2004-10-28","2005-10-17",-501,13.3075],[2006,"2005-10-17","2006-10-11",-800,13.21625],[2007,"2006-10-11","2007-10-08",-301,13.1925],[2008,"2007-10-08","2008-10-12",-745,13.15625],[2009,"2008-10-12","2009-10-06",-217,13.07687],[2010,"2009-10-06","2010-09-29",-542,13.03938],[2011,"2010-09-29","2011-09-29",-852,12.96313],[2012,"2011-09-29","2012-10-02",-656,12.94875],[2013,"2012-10-02","2013-09-27",182,12.895],[2014,"2013-09-25","2014-09-27",159,12.88],[2015,"2014-09-27","2015-09-21",-606,12.88],[2016,"2015-09-21","2016-09-22",-723,12.88],[2017,"2016-09-22","2017-09-21",-944,12.89313],[2018,"2017-09-21","2018-09-26",-723,12.77812],[2019,"2018-09-26","2019-09-17",-244,12.6675],[2020,"2019-09-17","2020-09-15",-250,12.5525],[2021,"2020-09-15","2021-09-22",-531,12.51125],[2022,"2021-09-22","2022-09-05",-2815,12.51125],[2023,"2022-09-05","2023-09-19",-1594,12.38313],[2024,"2023-09-19","2024-09-17",-697,12.295],[2025,"2024-09-17","2025-09-12",-600,12.26875],[2026,"2025-09-12","2026-09-01",-1942,12.19938]]},
   otemma:{id:'B82-27',name:'Otemma Glacier',short:'Otemma',raw:[[2020,"2019-10-31","2020-09-18",-1168,10.8052],[2021,"2020-09-18","2021-09-24",-909,10.8052],[2022,"2021-09-24","2022-09-22",-3613,10.8052],[2023,"2022-09-22","2023-09-24",-2670,10.8052],[2024,"2023-09-24","2024-09-21",-1757,9.8192],[2025,"2024-09-21","2025-09-21",-2239,9.8192],[2026,"2025-09-21","2026-09-12",-3327,9.8192]]},
 };
+// "All glaciers": for every year, the ice of all glaciers that GLAMOS measured in that year, added up
+GLACIERS.all={id:'B36-26, B83-03, B43-03, B56-03, B82-27',name:'All five glaciers',short:'All glaciers',all:true};
+const GL_KEYS=['aletsch','corbassiere','rhone','findel','otemma'];
 let gl='rhone';                                   // the glacier shown at the moment
 
 // ---------- Calculation ----------
 const ICE = 900, WATER = 1000;
 let D, losses, SERIES;
+function oneYear([year,start,end,ba,area]){
+  const water = -(ba/1000) * area * 1e6, ice = water * WATER / ICE;
+  return {year,start,end,ba,area,water,ice,gain:ice<0,e:Math.cbrt(Math.abs(ice))};
+}
 function computeData(key){
-  D = GLACIERS[key].raw.map(([year,start,end,ba,area]) => {
+  if(GLACIERS[key].all){
+    const by={};
+    GL_KEYS.forEach(k=>GLACIERS[k].raw.forEach(r=>{(by[r[0]]=by[r[0]]||[]).push({key:k,...oneYear(r)});}));
+    // only the years in which GLAMOS measured all five glaciers, so every block contains the same glaciers
+    D=Object.keys(by).map(Number).filter(y=>by[y].length===GL_KEYS.length).sort((a,b)=>a-b).map(year=>{
+      const parts=by[year], water=parts.reduce((s,p)=>s+p.water,0), ice=parts.reduce((s,p)=>s+p.ice,0), area=parts.reduce((s,p)=>s+p.area,0);
+      return {year,start:parts.map(p=>p.start).sort()[0],end:parts.map(p=>p.end).sort().pop(),ba:-water/area/1000,area,water,ice,gain:ice<0,e:Math.cbrt(Math.abs(ice)),parts};
+    });
+  }else D = GLACIERS[key].raw.map(([year,start,end,ba,area]) => {
     const water = -(ba/1000) * area * 1e6;      // m³ of water, positive = loss
     const ice = water * WATER / ICE;            // m³ of ice
     return {year,start,end,ba,area,water,ice,gain:ice<0,e:Math.cbrt(Math.abs(ice))};
@@ -476,37 +540,50 @@ function makeBlock(d){
 }
 function drawBlock(it){
   const d=it.d, e=it.e, g=it.el, sg=it.sh;
-  g.replaceChildren(); sg.replaceChildren();
-  el('polygon',{class:'f l',points:pts([P(0,e,e),P(e,e,e),P(e,e,0),P(0,e,0)])},g);
-  el('polygon',{class:'f r',points:pts([P(e,e,e),P(e,0,e),P(e,0,0),P(e,e,0)])},g);
-  el('polygon',{class:'f t',points:pts([P(0,0,e),P(e,0,e),P(e,e,e),P(0,e,e)])},g);
-  el('polyline',{class:'hl',points:pts([P(0,e,e),P(e,e,e),P(e,0,e)])},g);
-  const fs=e*0.12, dim=el('g',{class:'dim'},g), o=P(e,e,0);   // the front corner at the bottom
-  const lab=f0.format(e)+' m';
-  // along the bottom edges, so the labels stay clear of the rounded, sinking top while a cube melts
-  const ly=-fs*0.45;
-  let t=el('text',{transform:`matrix(${mL()},${o[0]},${o[1]})`,x:-e*0.06,y:ly,'text-anchor':'end','font-size':fs},dim); t.textContent=lab;
-  t=el('text',{transform:`matrix(${mR()},${o[0]},${o[1]})`,x:e*0.06,y:ly,'font-size':fs},dim); t.textContent=lab;
+  const fs=e*0.12, o=P(e,e,0), ly=-fs*0.45;
   // summed blocks are big and seen from far away, so their signs are bigger too
-  const sc=d.sum?2.4:1, sw=SW*sc, shh=SH*sc;
-  const sign=addSign(g,e*0.1,e*0.3,e+12,sw,shh,[
-    [d.title||String(d.year),62*sc,shh*0.5,'y'],
-    [d.gain?`+${mio(-d.ice)}`:mio(d.ice),30*sc,shh*0.84,d.gain?'g':'']
-  ]);
-  el('polygon',{class:'shadow',points:pts(shadowPts(e,e,e))},sg);
-  if(d.rank){const r=el('text',{class:'rank',transform:`matrix(${mG()},${P(0,e+75)})`,'font-size':58},sg); r.textContent='No. '+d.rank;}
+  const sc=d.sum?2.4:1, sw=SW*sc, sh0=SH*sc, few=d.parts&&d.parts.length<GL_KEYS.length, shh=sh0*(few?1.25:1);
+  let n=it.nodes;
+  if(!n){
+    // first time: make the shapes (later calls only move their corners, which is much faster while the view turns)
+    g.replaceChildren(); sg.replaceChildren();
+    n=it.nodes={l:el('polygon',{class:'f l'},g),r:el('polygon',{class:'f r'},g),t:el('polygon',{class:'f t'},g),hl:el('polyline',{class:'hl'},g)};
+    n.dim=el('g',{class:'dim'},g);
+    const lab=f0.format(e)+' m';
+    n.t1=el('text',{x:-e*0.06,y:ly,'text-anchor':'end','font-size':fs},n.dim); n.t1.textContent=lab;
+    n.t2=el('text',{x:e*0.06,y:ly,'font-size':fs},n.dim); n.t2.textContent=lab;
+    n.sign=addSign(g,e*0.1,e*0.3,e+12,sw,shh,[
+      [d.title||String(d.year),62*sc,sh0*0.5,'y'],
+      [d.gain?`+${mio(-d.ice)}`:mio(d.ice),30*sc,sh0*0.84,d.gain?'g':''],
+      ...(few?[[`${d.parts.length} of 5 glaciers`,24,sh0*1.12,'n']]:[])
+    ]);
+    n.shadow=el('polygon',{class:'shadow'},sg);
+    if(d.rank){n.rank=el('text',{class:'rank','font-size':58},sg); n.rank.textContent='No. '+d.rank;}
+  }
+  n.l.setAttribute('points',pts([P(0,e,e),P(e,e,e),P(e,e,0),P(0,e,0)]));
+  n.r.setAttribute('points',pts([P(e,e,e),P(e,0,e),P(e,0,0),P(e,e,0)]));
+  n.t.setAttribute('points',pts([P(0,0,e),P(e,0,e),P(e,e,e),P(0,e,e)]));
+  n.hl.setAttribute('points',pts([P(0,e,e),P(e,e,e),P(e,0,e)]));
+  // the edge lengths along the bottom edges, so they stay clear of the rounded, sinking top while a cube melts
+  n.t1.setAttribute('transform',`matrix(${mL()},${o[0]},${o[1]})`);
+  n.t2.setAttribute('transform',`matrix(${mR()},${o[0]},${o[1]})`);
+  const sq=P(e*0.1,e*0.3,e+12+shh);
+  n.sign.setAttribute('transform',`matrix(${mL()},${sq[0]},${sq[1]})`);
+  n.shadow.setAttribute('points',pts(shadowPts(e,e,e)));
+  if(n.rank)n.rank.setAttribute('transform',`matrix(${mG()},${P(0,e+75)})`);
+  const dim=n.dim, sign=n.sign;
   // points used to frame the view
-  const q=P(e*0.1,e*0.3,e+12+shh);
+  const q=sq;
   it.box=[P(0,0,e),P(e,0,e),P(e,e,e),P(e,e,0),P(0,e,0),P(0,e,e),P(e,0,0),q,[q[0]+sw*PJ.ax[0],q[1]+sw*PJ.ax[1]]];
-  it.dim=dim; it.sign=sign; it.fs=fs; it.sc=sc; it.dimOn=it.signOn=undefined;
+  it.dim=dim; it.sign=sign; it.fs=fs; it.sc=sc;
   // In the timeline (front view) the cube to the right is closer and would cover the sign,
   // so there the sign moves to its own layer above all cubes.
   if(view==='front'){
-    if(!it.sl){it.sl=el('g',{},gSigns);it.sl.__it=it;}
-    it.sl.replaceChildren(sign); syncSignClasses(it);
-    if(it.cur)it.sl.setAttribute('transform',it.el.getAttribute('transform')||'');
-  }else if(it.sl){it.sl.remove();it.sl=null;}
-  it.meltG=null; it.meltT=0; it.meltGoal=0; g.classList.remove('melting');
+    if(!it.sl){it.sl=el('g',{},gSigns);it.sl.__it=it;it.sl.appendChild(sign);syncSignClasses(it);
+      if(it.cur)it.sl.setAttribute('transform',it.el.getAttribute('transform')||'');}
+  }else if(it.sl){g.appendChild(sign);it.sl.remove();it.sl=null;}
+  if(it.meltG||it.meltT){if(it.meltRaf)cancelAnimationFrame(it.meltRaf);it.meltRaf=0;if(it.meltG){it.meltG.remove();it.meltG=null;}}
+  it.meltT=0; it.meltGoal=0; g.classList.remove('melting');
 }
 let byYear, TOTAL, DECS, yearOrder;
 // A summed block: all the ice melted in the years with a loss of a list of years
@@ -976,7 +1053,16 @@ function layoutTotal(){
   return {pos,labels,maxY:totalMaxY()};
 }
 const rowTop=list=>Math.max(...list.map(d=>d.e))+12+SH+140;
-const LAYOUTS={year:layoutYear,timeline:layoutTimeline,decade:layoutDecade,loss:layoutLoss,total:layoutTotal};
+// "All glaciers": only the block of the chosen year; all other years wait hidden at the same place
+let selYear=null, shownYear=null;   // chosen year, and the year the scene shows at the moment
+const selD=()=>D.find(d=>d.year===selYear)||D[D.length-1];
+function layoutPick(){
+  const pos=new Map(), d=selD(), n=d.parts?d.parts.length:1;
+  D.forEach(x=>pos.set(x,{x:0,y:0}));
+  const labels=[{x:30,y:0,z:rowTop([d])+SH*0.3,text:`All five glaciers in ${d.year}`,sub:`Aletsch, Corbassière, Rhône, Findel and Otemma added up into one block`}];
+  return {pos,labels,maxY:S};
+}
+const LAYOUTS={year:layoutYear,timeline:layoutTimeline,decade:layoutDecade,loss:layoutLoss,total:layoutTotal,pick:layoutPick};
 
 function targets(name){
   const L=LAYOUTS[name](); let maxY=0;
@@ -1064,6 +1150,7 @@ const singlePad=()=>({l:40,r:Math.min(420,W-32)+56,t:100,b:80});
 function visibleIn(it,lay){
   if(it.kind!=='block')return lay!=='timeline';
   const g=it.d.group||'yb';
+  if(lay==='pick')return g==='yb'&&it.d.year===shownYear;
   return g==='tb'?lay==='total':g==='db'?lay==='decade':(lay!=='total'&&lay!=='decade');
 }
 const visible=it=>visibleIn(it,layout);
@@ -1072,20 +1159,64 @@ let fitLabels=[];
 const labelBox=l=>{const k=l.size||1, w=Math.max(l.text.length*0.62*120,(l.sub||'').length*0.6*54)*k, u0=l.anchor==='end'?-w:0, u1=u0+w;
   return {cur:{x:0,y:0},box:[P(l.x+u0,l.y,l.z+110*k),P(l.x+u1,l.y,l.z+110*k),P(l.x+u0,l.y,l.z-100*k),P(l.x+u1,l.y,l.z-100*k)]};};
 const fitAll=(getPos=it=>it.cur)=>fit(items.filter(visible).concat(fitLabels.map(labelBox)),getPos,overviewPad());
+// The camera a view starts with. The timeline is very long, so it starts close to a few blocks
+// (at the beginning, or around the block that was just looked at); zooming out still shows the whole line.
+const TL_NEAR=10;
+function viewCam(getPos=it=>it.cur,around){
+  if(layout!=='timeline')return fitAll(getPos);
+  const i=Math.max(0,yearOrder.indexOf(around)), a=Math.max(0,Math.min(i-Math.floor(TL_NEAR/2),yearOrder.length-TL_NEAR));
+  const list=around?yearOrder.slice(a,a+TL_NEAR):yearOrder.slice(0,TL_NEAR);
+  return fit(list,getPos,overviewPad());
+}
 function camLerp(a,b,t){return {x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),k:Math.exp(lerp(Math.log(a.k),Math.log(b.k),t))};}
 
+// ---------- Intro: the landmarks appear one by one next to the 2022 cube, then walk back to their row ----------
+// Scroll progress t (0…1): when each text card shows, and where a click on its step dot scrolls to.
+const IN={cards:[[0,.16],[.16,.36],[.36,.56],[.56,.76],[.76,1.01]], go:[0,.25,.45,.65,1]};
+// landmark, starts growing at, fully grown at
+const STAGE=()=>[[LM.prime,.13,.21],[LM.gross,.19,.27],[LM.bund,.37,.45],[LM.field,.57,.65]];
+function stagePos(l){
+  const b=byYear[2022], p=home.get(b)||b.cur, e=b.e;
+  if(l===LM.prime)return besidePos(b,l);
+  if(l===LM.gross){const q=besidePos(b,LM.prime);return {x:q.x+Math.max(LM.prime.w,LM.prime.sw)+60,y:q.y+20};}
+  if(l===LM.bund)return {x:p.x-l.w*0.45,y:p.y+e+300};
+  if(l===LM.field)return {x:p.x+e+120,y:p.y+e+140};
+  return home.get(l)||l.cur;
+}
+function introStage(t){
+  const b=byYear[2022]; if(!b||!home.get(b))return;
+  const done=t>=.97, back=smooth(clamp((t-.76)/.08)), show=clamp((t-.82)/.12);
+  const st=STAGE(), onStage=new Set(st.map(s=>s[0]));
+  for(const [l,a,z] of st){
+    const s0=stagePos(l), h=home.get(l)||l.cur;
+    l.scale=done?1:Math.max(0.001,ease(clamp((t-a)/(z-a))));
+    l.cur=done?{...h}:{x:lerp(s0.x,h.x,back),y:lerp(s0.y,h.y,back)};
+    place(l);
+  }
+  // all the other years and landmarks only appear at the end
+  for(const it of items){
+    if(it===b||onStage.has(it)||!visibleIn(it,layout))continue;
+    const o=done?'':show.toFixed(3);
+    for(const n of parts(it))if(n.style.opacity!==o){n.style.transition='none';n.style.opacity=o;}
+  }
+  if(gLabels)gLabels.style.opacity=done?'':show.toFixed(3);
+  sortDepth();
+}
 function introCam(t){
+  introStage(t);
   const b=byYear[2022];
   const c=P(b.cur.x+b.e,b.cur.y+b.e,b.e);
   const k0=0.1*Math.min(W,H)/b.fs;
   const K0={k:k0,x:c[0]-0.07*W/k0,y:c[1]-0.14*H/k0};
-  const K1=fit([b,LM.prime,LM.gross,LM.field],it=>it.cur,{l:30,r:30,t:Math.min(H*0.34,260),b:70});
-  const K2=fitAll();
-  if(t<0.12) return K0;
-  if(t<0.5) return camLerp(K0,K1,smooth((t-0.12)/0.38));
-  if(t<0.6) return K1;
-  if(t<0.95) return camLerp(K1,K2,smooth((t-0.6)/0.35));
-  return K2;
+  const pad={l:30,r:Math.min(170,W*0.15),t:Math.min(H*0.36,280),b:160};
+  const at=it=>it===b?(home.get(b)||b.cur):stagePos(it);
+  const K1=fit([b,LM.prime,LM.gross],at,pad), K2=fit([b,LM.prime,LM.gross,LM.bund],at,pad), K3=fit([b,LM.prime,LM.gross,LM.bund,LM.field],at,pad);
+  const K4=fitAll(it=>home.get(it)||it.cur);
+  const keys=[[0,K0],[.07,K0],[.2,K1],[.31,K1],[.43,K2],[.51,K2],[.63,K3],[.78,K3],[.95,K4]];
+  if(t>=keys[keys.length-1][0])return K4;
+  let i=0; while(t>=keys[i+1][0])i++;
+  const [ta,A]=keys[i],[tb,B]=keys[i+1];
+  return A===B?A:camLerp(A,B,smooth((t-ta)/(tb-ta)));
 }
 
 // ---------- Scroll / intro ----------
@@ -1095,18 +1226,34 @@ function onScroll(){
   const t=progress();
   const wasFree=free; free=t>0.985;
   document.body.classList.toggle('free',free);
-  steps.forEach((s,i)=>s.classList.toggle('on', !free && (i===0?t<0.3:i===1?(t>=0.3&&t<0.64):t>=0.64)));
-  hint.classList.toggle('hide',t>0.04);
+  const cur=Math.max(0,IN.cards.findIndex(([a,z])=>t>=a&&t<z));
+  steps.forEach((s,i)=>s.classList.toggle('on', !free && i===cur));
+  dots.forEach((d,i)=>{d.classList.toggle('on',i===cur);d.classList.toggle('seen',i<cur);d.setAttribute('aria-current',i===cur?'step':'false');});
+  const last=cur===IN.cards.length-1;
+  hint.querySelector('.ht').textContent=last?'Scroll on to explore all years':'Scroll to continue';
+  hint.querySelector('.cnt').textContent=`${cur+1} / ${IN.cards.length}`;
+  // whoever stops in the last step is taken to the overview after a moment, so nobody gets stuck before the end
+  clearTimeout(finishTimer);
+  if(!free&&t>=IN.cards[IN.cards.length-1][0])finishTimer=setTimeout(()=>{if(!free)scrollToT(1);},1100);
   skip.textContent=free?'Watch the intro again':'Skip intro';
   // Once the overview is reached, the page no longer scrolls: back to the intro only with the button.
-  if(free&&!wasFree){cam=fitAll();applyCam();document.documentElement.classList.add('locked');}
+  if(free&&!wasFree){introStage(1);cam=fitAll();applyCam();document.documentElement.classList.add('locked');}
   if(!free){
+    document.documentElement.classList.remove('locked');          // in the intro the page must always scroll
     if(wasFree){closeInfo();}
     if(layout!=='year'){setOrderUI('year');setLayout('year');}
     if(!anim){cam=introCam(t);applyCam();}
   }
 }
 addEventListener('scroll',onScroll,{passive:true});
+const dots=[...document.querySelectorAll('#isteps button')];
+let finishTimer=0;
+const scrollToT=t=>scrollTo({top:t*(document.documentElement.scrollHeight-innerHeight),behavior:reduced?'auto':'smooth'});
+dots.forEach((d,i)=>d.addEventListener('click',()=>scrollToT(IN.go[i])));
+hint.addEventListener('click',()=>{
+  const t=progress(), next=IN.go.find(g=>g>t+0.02);
+  scrollToT(next===undefined?1:next);
+});
 skip.addEventListener('click',()=>{
   if(free){document.documentElement.classList.remove('locked');   // "Watch the intro again" unlocks the scrolling
     if(gl!=='rhone'){setGlUI('rhone');setGlacier('rhone',true);}}
@@ -1184,9 +1331,11 @@ function morphTo(want,order){
   const from=VIEWS[view], to=VIEWS[want];
   const movers=items.filter(it=>it.kind==='block'&&visibleIn(it,layout));
   // where the camera has to end up, worked out in the final viewing direction
-  PJ=to; for(const it of items)it.build();
-  const camEnd=free?fitAll(it=>home.get(it)):cam;
-  PJ=from; for(const it of items)it.build();
+  // (the timeline has no landmarks, so only the blocks need to be worked out for it)
+  const need=want==='front'?blocks:items;
+  PJ=to; for(const it of need)it.build();
+  const camEnd=free?viewCam(it=>home.get(it)):cam;
+  PJ=from; for(const it of need)it.build();
   const idx=new Map(order.map((it,i)=>[it,i]));
   for(const it of movers){it.from={...it.cur};it.to={...home.get(it)};it.delay=(idx.get(it)||0)*8;}
   anim=null;
@@ -1220,7 +1369,7 @@ function finishMorph(){
   lastOrder=''; sortDepth();
   drawLabels(lastLabels,false);
   if(want==='iso')LMS.forEach(l=>fadeTo(l,0,visOp(l),500));
-  cam=free?fitAll():introCam(progress()); applyCam();
+  cam=free?viewCam():introCam(progress()); applyCam();
 }
 function setView(name){
   view=name; PJ=VIEWS[name];
@@ -1238,6 +1387,12 @@ function setLayout(name,instant){
   document.body.classList.toggle('total',name==='total');
   document.body.classList.toggle('decade',name==='decade');
   document.body.classList.toggle('timeline',name==='timeline');
+  document.body.classList.toggle('pick',name==='pick');
+  const prevShown=shownYear;
+  if(name==='pick'){shownYear=selD().year;setYrUI();}
+  for(const b of blocks)b.el.classList.toggle('pk',name==='pick'&&b.d.year===shownYear),b.sh.classList.toggle('pk',name==='pick'&&b.d.year===shownYear);
+  // the legend is only needed when the view shows dark blue blocks (years with a gain)
+  document.body.classList.toggle('nolegend',!blocks.some(b=>b.d.gain&&visibleIn(b,name)));
   const {tg,labels,order}=targets(name);
   fitLabels=labels.filter(l=>l.fit);
   home=tg; lastLabels=labels;
@@ -1257,7 +1412,7 @@ function setLayout(name,instant){
         for(const it of items){it.cur={...home.get(it)};it.from={...it.cur};it.to={...it.cur};place(it);}
         lastOrder=''; sortDepth();
         drawLabels(lastLabels,true);
-        cam=free?fitAll():introCam(progress()); applyCam();
+        cam=free?viewCam():introCam(progress()); applyCam();
         world.classList.remove('switch');
       },320);
       return;
@@ -1265,6 +1420,14 @@ function setLayout(name,instant){
   }
   drawLabels(labels,instant);
   if(instant){for(const it of items){it.cur={...tg.get(it)};place(it);}sortDepth();anim=null;return;}
+  // "All glaciers", another year: one block turns smoothly into the other. Both stand on the same middle,
+  // the old one grows or shrinks to the new size while it fades out, the new one starts at the old size and fades in.
+  if(old==='pick'&&name==='pick'&&prevShown!==shownYear&&byYear[prevShown]&&byYear[shownYear]){
+    const a=byYear[prevShown], b=byYear[shownYear], r=b.e/a.e;
+    const fades=new Map([[a,[1,0,0.45,0.9]],[b,[0,1,0.05,0.5]]]), scales=new Map([[a,[1,r,0,1]],[b,[1/r,1,0,1]]]);
+    animate(tg,null,null,950,null,950,fades,scales);
+    return;
+  }
   // Summing up and splitting: blocks that disappear into a summed block fly into it, shrink and dissolve,
   // while the summed block grows. Blocks that come out of a summed block start small inside it and fly
   // to their places while it shrinks away. Blocks that stay visible simply move.
@@ -1282,7 +1445,7 @@ function setLayout(name,instant){
     }else if(!was&&!will){it.cur={...t};place(it);}                           // hidden before and after
   }
   const combine=fades.size>0;
-  animate(tg,free?fitAll(it=>tg.get(it)):null,order,combine?1500:1300,null,1700,fades,scales,combine?5:14);
+  animate(tg,free?viewCam(it=>tg.get(it)):null,order,combine?1500:1300,null,1700,fades,scales,combine?5:14);
   if(combine){
     // each summed block grows (or shrinks) in step with its own blocks: it waits for the last one to start
     const members=b=>b===TOTAL?blocks.filter(x=>x!==TOTAL):b.d.dec!==undefined?yearOrder.filter(y=>Math.floor(y.d.year/10)*10===b.d.dec):[];
@@ -1329,18 +1492,57 @@ glOpts.forEach((o,i)=>{
   });
 });
 document.addEventListener('pointerdown',e=>{if(!glWrap.contains(e.target))closeGl(false);});
+// ---------- "Year" menu (only for "All glaciers"): choose which year is shown as one block ----------
+const yrBtn=document.getElementById('yrBtn'), yrWrap=document.getElementById('yrWrap'), yrList=document.getElementById('yrList');
+const yrPrev=document.getElementById('yrPrev'), yrNext=document.getElementById('yrNext');
+let yrOpts=[];
+function fillYears(){
+  yrList.replaceChildren();
+  yrOpts=[...D].reverse().map(d=>{
+    const o=document.createElement('li');o.setAttribute('role','option');o.tabIndex=-1;o.dataset.v=d.year;o.textContent=d.year;
+    o.addEventListener('click',()=>chooseYr(d.year));
+    o.addEventListener('keydown',e=>{
+      const i=yrOpts.indexOf(o);
+      if(e.key==='ArrowDown'){e.preventDefault();yrOpts[Math.min(i+1,yrOpts.length-1)].focus();}
+      else if(e.key==='ArrowUp'){e.preventDefault();yrOpts[Math.max(i-1,0)].focus();}
+      else if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseYr(d.year);}
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYr(true);}
+      else if(e.key==='Tab'){closeYr(false);}
+    });
+    yrList.appendChild(o);return o;
+  });
+  setYrUI();
+}
+function setYrUI(){
+  const y=selD().year, i=D.findIndex(d=>d.year===y);
+  yrOpts.forEach(o=>o.setAttribute('aria-selected',String(+o.dataset.v===y)));
+  yrBtn.textContent=y;
+  const a=D[i-1], b=D[i+1];
+  yrPrev.textContent=a?`‹ ${a.year}`:'‹'; yrPrev.disabled=!a;
+  yrNext.textContent=b?`${b.year} ›`:'›'; yrNext.disabled=!b;
+}
+function openYr(){yrWrap.classList.add('open');yrBtn.setAttribute('aria-expanded','true');const o=yrOpts.find(o=>o.getAttribute('aria-selected')==='true')||yrOpts[0];if(o){o.scrollIntoView({block:'center'});o.focus({preventScroll:true});}}
+function closeYr(focusBtn){if(!yrWrap.classList.contains('open'))return;yrWrap.classList.remove('open');yrBtn.setAttribute('aria-expanded','false');if(focusBtn)yrBtn.focus();}
+function chooseYr(y){closeYr(true);if(y===selD().year)return;selYear=y;setYrUI();if(layout==='pick')setLayout('pick');}
+yrBtn.addEventListener('click',()=>yrWrap.classList.contains('open')?closeYr(false):openYr());
+yrBtn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openYr();}});
+yrPrev.addEventListener('click',()=>{const i=D.findIndex(d=>d.year===selD().year);if(D[i-1])chooseYr(D[i-1].year);});
+yrNext.addEventListener('click',()=>{const i=D.findIndex(d=>d.year===selD().year);if(D[i+1])chooseYr(D[i+1].year);});
+document.addEventListener('pointerdown',e=>{if(!yrWrap.contains(e.target))closeYr(false);});
 // Switch glacier: fade the scene out, rebuild the blocks with the new data in the current view, fade back in.
-let glTimer=null;
+let glTimer=null, lastOrderView='year';
 function setGlacier(key,instant){
   if(key===gl&&!instant)return;
   stopAllFx(); if(morph)finishMorph(); if(single)exitSingle();
   const swap=()=>{
     gl=key; computeData(key); buildGlacierBlocks();
+    if(GLACIERS[key].all){if(layout!=='pick')lastOrderView=layout;layout='pick';selYear=selYear&&D.some(d=>d.year===selYear)?selYear:D[D.length-1].year;fillYears();}
+    else if(layout==='pick'){layout=lastOrderView||'year';setOrderUI(layout);}
     if(view!=='iso'||layout==='timeline'){for(const it of items)it.build();}
     setLayout(layout,true);
     for(const it of items){it.from={...it.cur};it.to={...it.cur};}
     drawGrid(); lastOrder=''; sortDepth();
-    cam=free?fitAll():introCam(progress()); applyCam();
+    cam=free?viewCam():introCam(progress()); applyCam();
   };
   clearTimeout(glTimer);
   if(instant||reduced){swap();return;}
@@ -1409,6 +1611,19 @@ function frostFace(parent,it,side){
   const e=it.e, o=side==='l'?P(0,e,e):P(e,e,e);
   const g=el('g',{class:'frost',transform:`matrix(${side==='l'?mL():mR()},${o[0]},${o[1]})`},parent);
   const id='frost'+(++frostId), cp=el('clipPath',{id},g);
+  // the frost leaves a free space around the edge length written at the bottom of this face:
+  // an oval around the number with a ragged edge, where the needles thin out
+  let hole=null;
+  const t=it.dim&&it.dim.querySelectorAll('text')[side==='l'?0:1];
+  if(t){
+    let bb; try{bb=t.getBBox();}catch(_){bb=null;}
+    const fs=e*0.12, pad=fs*0.3, du=side==='l'?e:0;
+    if(!bb||!bb.width)bb=side==='l'?{x:-e*0.06-fs*3,y:-fs*1.2,width:fs*3,height:fs}:{x:e*0.06,y:-fs*1.2,width:fs*3,height:fs};
+    hole={cx:du+bb.x+bb.width/2, cy:e+bb.y+bb.height/2, rx:bb.width/2+pad*1.6, ry:bb.height/2+pad*1.3};
+  }
+  // q < 1 inside the oval; each needle gets its own random border, so the edge is ragged, not a clean line
+  const q=(x,y)=>hole?((x-hole.cx)/hole.rx)**2+((y-hole.cy)/hole.ry)**2:9;
+  const free=(pts)=>{const lim=0.75+frand()*0.9;return pts.some(([x,y])=>q(x,y)<lim);};
   el('rect',{x:0,y:0,width:e,height:e},cp);
   const inner=el('g',{'clip-path':`url(#${id})`},g);
   el('rect',{class:'haze',x:0,y:0,width:e,height:e},inner);
@@ -1422,12 +1637,14 @@ function frostFace(parent,it,side){
     const a=dirs[Math.floor(frand()*3)]+(frand()-0.5)*0.08;
     const len=e*(0.03+frand()*0.09)*(0.5+y/e);
     const dx=Math.cos(a)*len/2, dy=Math.sin(a)*len/2;
+    if(free([[x-dx,y-dy],[x,y],[x+dx,y+dy]]))continue;
     const seg=`M${(x-dx).toFixed(1)},${(y-dy).toFixed(1)}L${(x+dx).toFixed(1)},${(y+dy).toFixed(1)}`;
     if(len>e*0.06)needles+=seg; else fine+=seg;
   }
   let stars='';
   for(let k=0;k<Math.max(6,Math.round(e/30));k++){
     const x=e*(0.1+frand()*0.8), y=e*(0.35+frand()*0.6), r=e*(0.015+frand()*0.02);
+    if(free([[x-r,y-r],[x+r,y+r],[x,y]]))continue;
     for(const a of dirs)stars+=`M${(x-Math.cos(a)*r).toFixed(1)},${(y-Math.sin(a)*r).toFixed(1)}L${(x+Math.cos(a)*r).toFixed(1)},${(y+Math.sin(a)*r).toFixed(1)}`;
   }
   const add=(d,cls,delay)=>{if(!d)return;const p=el('path',{d,pathLength:1,class:cls},inner);p.style.animationDelay=delay;};
@@ -1533,7 +1750,7 @@ function enterSingle(it,lm){
 }
 function exitSingle(){
   if(!single)return;
-  const lm=pick, before=snapVis();
+  const lm=pick, before=snapVis(), was=single;
   single.el.classList.remove('sel');
   single=null; pick=null;
   for(const it of items){if(it===lm)continue;it.el.classList.remove('fade','gone');it.sh.classList.remove('fade','gone');}
@@ -1543,7 +1760,7 @@ function exitSingle(){
   document.body.classList.remove('single');
   info.classList.remove('open');
   const tg=new Map(home); tg.set(lm,{...lm.cur});
-  animate(tg,free?fitAll(it=>home.get(it)):null,null,900);
+  animate(tg,free?viewCam(it=>home.get(it),was):null,null,900);
   syncFades(before);
   setTimeout(()=>{
     if(pick===lm)return;          // chosen again in the meantime
@@ -1570,6 +1787,21 @@ function showBlock(it){
       ${cmp}<h3>How this was calculated</h3><div class="calc">
       Sum of the ${yrs(d.n)} with a loss = ${f0.format(d.ice)} m³ of ice<br>
       ∛ ${f0.format(d.ice)} m³ = ${f0.format(d.e)} m edge length</div>`;
+  }else if(d.parts){
+    const n=d.parts.length, sorted=[...d.parts].sort((a,b)=>b.ice-a.ice);
+    const val=p=>p.gain?`<span style="color:var(--gain)">+${mio(-p.ice)}</span>`:mio(p.ice);
+    infobody.innerHTML=`${kick}<h2>${d.year}</h2><p class="dates">${n===5?'All five glaciers':`${n} of 5 glaciers`} measured this year</p>
+      <dl><dt class="bigl">${d.gain?'Gain instead of loss':'Ice melted, all five glaciers together'}</dt><dd class="big"${d.gain?' style="color:var(--gain)"':''}>${d.gain?'+':''}${f0.format(Math.abs(d.ice))} m³${d.gain?' of ice':''}</dd>
+      <dt>Cube edge</dt><dd>${f0.format(d.e)} m</dd>
+      ${sorted.map(p=>`<dt>${GLACIERS[p.key].short}</dt><dd>${val(p)}</dd>`).join('')}
+      <dt>As water</dt><dd>${mio(Math.abs(d.water))}</dd>
+      ${d.rank?`<dt>Rank</dt><dd>${d.rank} of ${losses.length} years with a loss</dd>`:''}</dl>
+      ${n<5?`<p>GLAMOS has no measurements for ${GL_KEYS.filter(k=>!d.parts.some(p=>p.key===k)).map(k=>GLACIERS[k].short).join(', ')} in ${d.year}, so ${n<4?'they are':'it is'} not part of this block.</p>`:''}
+      ${d.parts.some(p=>p.gain)&&d.parts.some(p=>!p.gain)?`<p>Some glaciers lost ice and some gained ice this year. The block shows the result of all of them together.</p>`:''}
+      ${cmp}<h3>How this was calculated</h3><div class="calc">
+      For each glacier: mass balance × area × 1000 / 900 = ice<br>
+      ${sorted.map(p=>(p.gain?'−':'')+f0.format(Math.abs(p.ice))).join(' + ').replace(/\+ −/g,'− ')} = ${f0.format(d.ice)} m³ of ice<br>
+      ∛ ${f0.format(Math.abs(d.ice))} m³ = ${f0.format(d.e)} m edge length</div>`;
   }else if(d.gain){
     infobody.innerHTML=`${kick}<h2>${d.year}</h2><p class="dates">${dates}</p>
       <dl><dt class="bigl">Gain instead of loss</dt><dd class="big" style="color:var(--gain)">+${f0.format(-d.ice)} m³ of ice</dd>
@@ -1604,6 +1836,7 @@ function showAbout(){
     <p><b>1.</b> Mass balance × glacier area of that year = volume of water.<br>
     <b>2.</b> Water weighs 1000 kg/m³, ice 900 kg/m³. So: volume of water × 1000 / 900 = volume of ice.<br>
     <b>3.</b> The edge of the cube is the cube root of the volume of ice.</p>
+    ${GLACIERS[gl].all?`<p><b>All glaciers:</b> the block adds up the ice of all five glaciers in one year. GLAMOS has measured all five every year only since 2020 (Otemma from 2020, Findel from 2005, Rhône from 2007, Corbassière from 1997, Aletsch from 1915), so only the years from 2020 can be chosen. Earlier years would leave out some glaciers and would not be comparable.</p>`:''}
     <p><b>${glName()}, measured years:</b> ${spanText()}, ${D.length} years in total.${SERIES.length>1?` There are no annual measurements for ${gapTexts().join(' and ')}.`:''} Across all ${losses.length} years with a loss, ${mio(total)} of ice melted.</p>
     <p><b>Source:</b> GLAMOS (2026). Swiss Glacier Mass Balance, release 2026, Glacier Monitoring Switzerland, doi:10.18750/massbalance.2026.r2026. File “massbalance_observation”, ${glName()} (${GLACIERS[gl].id}).</p>
     <p class="sum">The landmarks use approximate, publicly known measurements, not GLAMOS data: Prime Tower 126 m, Grossmünster 62 m to the tower tips, football pitch 105 × 68 m, Jet d’Eau 140 m, Chapel Bridge 204 m long, Zurich HB main hall 131 × 43 × 26 m, ZHdK Toni-Areal 170 × 90 m with a 75 m tower (simplified shape), Bernina Express with 7 panorama coaches of about 16.5 m each (trains vary in length), Federal Palace in Bern a little over 300 m long with the cross on its dome at about 60 m (simplified shape). The Matterhorn shows only its last 1’218 m, from the Hörnli hut (3’260 m) to the summit (4’478 m), in a simplified shape. The grid on the ground is 100 m.</p>`;
@@ -1623,9 +1856,16 @@ addEventListener('keydown',e=>{
 // Previous / next year in the single view of the timeline (keeps the same landmark for comparison)
 const prevb=document.getElementById('prevb'), nextb=document.getElementById('nextb');
 function stepSingle(dir){
-  if(!single||layout!=='timeline')return;
+  if(!single||(layout!=='timeline'&&layout!=='pick'))return;
   const n=yearOrder[yearOrder.indexOf(single)+dir];
-  if(n)stepTo(n,dir);
+  if(!n)return;
+  if(layout==='pick'){
+    // the new block becomes visible at once; the old one keeps its place until it has slid out
+    selYear=shownYear=n.d.year; setYrUI(); n.el.classList.add('pk'); n.sh.classList.add('pk');
+    lastLabels=layoutPick().labels; drawLabels(lastLabels,true);
+    setTimeout(()=>{for(const b of blocks){const k=b.d.year===shownYear;b.el.classList.toggle('pk',k);b.sh.classList.toggle('pk',k);}},1000);
+  }
+  stepTo(n,dir);
 }
 // Smooth step to the neighbouring year: the old block slides out to one side and fades,
 // the new one slides in from the other side.
@@ -1656,7 +1896,7 @@ prevb.addEventListener('click',()=>stepSingle(-1));
 nextb.addEventListener('click',()=>stepSingle(1));
 
 // ---------- Glow under the cursor on frosted glass ----------
-const GLASS='.pill,.round,#order,#glBtn,#skip,.dd-list,#info';
+const GLASS='.pill,.round,#order,#glBtn,#yrBtn,#skip,.dd-list li,.dd-list,#info';
 document.querySelectorAll(GLASS).forEach(n=>n.classList.add('glow'));
 // The glow follows the cursor with a slight delay: each frame it moves a part of the way to the cursor.
 let hotEl=null, glowRaf=0;
@@ -1726,7 +1966,7 @@ function wheelZoom(f,cx,cy){
   });
 }
 addEventListener('wheel',e=>{
-  if(!free)return;
+  if(!free){document.documentElement.classList.remove('locked');return;}   // never stuck in the intro
   requestAnimationFrame(()=>hoverBlockAt(document.elementFromPoint(e.clientX,e.clientY)));                                            // in the intro the wheel scrolls the story
   if(e.target.closest&&e.target.closest('#info,.dd-list'))return;   // let the info box scroll
   e.preventDefault();
