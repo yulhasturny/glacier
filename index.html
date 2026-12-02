@@ -6,7 +6,7 @@
 <title>The Rhône Glacier in Blocks of Ice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: fixed isometric stage behind a tall scroll track; scroll = zoom-out, then a free map with controls.
    Clicking a block opens a single view: that block alone, next to one random landmark at the same scale. */
@@ -30,7 +30,8 @@
   --glass-shadow:0 10px 34px rgba(19,49,59,.13),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.3);
   --glass-inner:rgba(255,255,255,.42);
   --glass-blur:blur(18px) saturate(1.5);
-  --font:"Jost","Avenir Next","Avenir","Futura","Segoe UI",system-ui,sans-serif;
+  --sans:"Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font:var(--sans);
   color-scheme:light; box-sizing:border-box;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -75,10 +76,12 @@
 html.locked{overflow:hidden}
 html,body{background:var(--bg);color:var(--ink)}
 body{margin:0;padding:0;font-family:var(--font);font-size:18px;-webkit-font-smoothing:antialiased}
-#scroller{height:820vh}
+#scroller{height:900vh}
 #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--bg2),var(--bg) 70%)}
 #world{transition:opacity .3s} #world.switch{opacity:0}
 #scene{width:100%;height:100%;display:block;font-family:var(--font);user-select:none;-webkit-user-select:none}
+/* keeps the browser from measuring every label again whenever the zoom changes: by far the biggest speed gain while things move */
+#scene text{text-rendering:geometricPrecision;letter-spacing:-.03em}
 body.free #scene{touch-action:none;cursor:grab}
 body.free.dragging #scene{cursor:grabbing}
 
@@ -86,12 +89,12 @@ body.free.dragging #scene{cursor:grabbing}
 #gridMinor path,#gridMajor path{fill:none;stroke:var(--grid)}
 #gridMinor path{opacity:.45} #gridMajor path{opacity:.8}
 .shadow{fill:url(#gS)}
-.rank{fill:var(--muted);font-weight:500;opacity:0;transition:opacity .6s}
-svg[data-layout="loss"] .rank{opacity:1}
+.rank{fill:var(--muted);font-weight:500;display:none}   /* not laid out at all unless it can be seen and nothing is moving */
+svg[data-layout="loss"]:not(.moving):not(.far) .rank{display:inline;animation:rankin .5s both}
+@keyframes rankin{from{fill-opacity:0}to{fill-opacity:1}}
 .ground text{fill:var(--ink);font-weight:500}
 .ground text.muted{fill:var(--muted);font-weight:400}
 .glabels{transition:opacity .6s}
-.top text{paint-order:stroke;stroke:var(--bg);stroke-linejoin:round}
 .glabels.out,body.single .glabels{opacity:0}
 .dimline{stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.55}
 .block{cursor:pointer;outline:none}
@@ -106,7 +109,7 @@ body.single .lm:not(.gone){cursor:pointer}
 .block .r{fill:url(#gR)}
 .block .hl{fill:none;stroke:var(--ice-hi);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .block:hover .f,.block:focus-visible .f{stroke:var(--accent);stroke-width:1}
-.block.sel .f{stroke:var(--accent);stroke-width:2.4}
+.block.sel:hover .f,.block.sel:focus-visible .f{stroke-width:2.4}
 /* years with a gain: solid deep glacier blue (new ice) instead of pale turquoise (melted ice) */
 .block.gain .f{stroke:var(--gain-edge)} .block.gain .t{fill:var(--gain-top)} .block.gain .l{fill:url(#gGL)} .block.gain .r{fill:url(#gGR)}
 .block.gain .hl{stroke:rgba(255,255,255,.6)}
@@ -160,132 +163,146 @@ body:not(.total) .tb,body:not(.decade) .db,body.total .yb,body.decade .yb,body.p
 /* Timeline: no landmarks, except the one next to a block in the single view */
 body.timeline:not(.single) .lm,body.timeline:not(.single) .lsh{opacity:0;pointer-events:none}
 
-/* frosted glass for buttons and pop-up windows */
-#order,#glBtn,#yrBtn,.pill,.round,#info,.intro,#skip,#hint{background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-#order,#glBtn,#yrBtn,.pill,.round,#skip{transition:background .25s,box-shadow .25s,transform .25s,--g .35s}
-/* A glow in the colour of the light ice blocks shines through the frosted glass where the cursor is.
-   --mx/--my: cursor position inside the element (set by script), --g: glow strength 0…1 (fades in and out) */
+/* ---------- Measuring stake: like the poles glaciologists drill into the ice. All controls are marks on it. ----------
+   Every row on the stake is one band high (--rh), so the marks sit on the coloured bands. */
+:root{--rh:clamp(24px,3.7vh,36px);--px:30px;--tx:86px}
 @property --g{syntax:'<number>';inherits:false;initial-value:0}
+/* frosted glass panels: a glow follows the cursor on them (--mx/--my, strength --g) */
 .glow{--glow:radial-gradient(var(--gr,40px) circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--ice-r1) calc(var(--g)*95%),transparent),color-mix(in srgb,var(--ice-l2) calc(var(--g)*55%),transparent) 50%,transparent 100%);
   background:var(--glow),var(--glass)!important}
 .glow:hover{background:var(--glow),var(--glass-hover)!important}
 .glow.hot{--g:1}
 
-#order:hover,#glBtn:hover,#yrBtn:hover,.pill:hover,.round:hover,#skip:hover,#hint:hover{background:var(--glass-hover);transform:translateY(-1px)}
+#pole{position:fixed;left:var(--px);top:calc(var(--rh)/2);bottom:14px;width:16px;box-sizing:border-box;border:1px solid var(--glass-line);border-radius:8px;pointer-events:none;
+  transition:--g .35s;background:radial-gradient(70px circle at var(--mx,0px) var(--my,0px),color-mix(in srgb,var(--ice-r2) calc(var(--g)*100%),transparent),color-mix(in srgb,var(--ice-r2) calc(var(--g)*45%),transparent) 50%,transparent 100%),linear-gradient(color-mix(in srgb,var(--ice-r1) 80%,transparent) 50%,color-mix(in srgb,var(--ice-top) 45%,transparent) 50%) 0 calc(var(--rh)*-.5)/100% calc(2*var(--rh));
+  box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+/* a mark on the stake: a short line and a word */
+.mark,.dd-list li,#isteps button,.pill,#skip,#about{all:unset;position:relative;box-sizing:border-box;display:block;height:var(--rh);line-height:var(--rh);
+  padding:0 0 0 calc(var(--tx) - var(--px) - 16px);font-size:clamp(13px,1.65vh,15px);letter-spacing:-.04em;color:var(--ink);cursor:pointer;white-space:nowrap;
+  ;transition:color .2s}
+.dd-list li::before,#isteps button::before,#controls .pill::before,#skip::before,#about::before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:1.5px solid var(--ice-edge);transition:width .25s ease-out}
+.dd-list li:hover::before,#isteps button:hover::before,#controls .pill:hover::before,#skip:hover::before,#about:hover::before{width:36px}
+.dd-list li[aria-selected="true"],#isteps button.on{font-weight:500}
+.dd-list li[aria-selected="true"]::before,#isteps button.on::before{opacity:0}
+/* the frosted glass pennant slides along the stake to the chosen mark (--i: its row). */
+.dd-list::before,#isteps::before{content:"";position:absolute;left:2px;top:0;width:206px;height:var(--rh);
+  --g:inherit;
+  background:radial-gradient(40px circle at calc(var(--mx,0px) - 2px) calc(var(--my,0px) - var(--row,var(--i,0))*var(--rh)),color-mix(in srgb,var(--ice-r1) calc(var(--g)*95%),transparent),color-mix(in srgb,var(--ice-l2) calc(var(--g)*55%),transparent) 50%,transparent 100%),var(--glass);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  transform:translateY(calc(var(--i,0)*var(--rh)));transition:transform .32s cubic-bezier(.2,.75,.25,1)}
+/* a closed list shows only the chosen mark; a click lets the others slide out of it (--j: row, --n: number of rows) */
+.dd-list{position:relative;margin:0;padding:0;list-style:none;width:208px;height:var(--rh);transition:height .28s ease-out,--g .35s}
+.dd-list li{position:absolute!important;left:0;top:0;width:208px;opacity:0;visibility:hidden;transform:none;transition:opacity .2s,transform .28s cubic-bezier(.2,.75,.25,1),visibility 0s .2s!important}
+.dd-list li[aria-selected="true"]{opacity:1;visibility:visible}
+.selectwrap:not(.open) .dd-list::before{transform:none;--row:0}
+/* the glow belongs to the pennant and the stake, not to the whole list */
+.dd-list.glow,#isteps.glow{background:none!important}
+#isteps{transition:opacity .4s,--g .35s}
+.selectwrap.open .dd-list{height:calc(var(--n)*var(--rh))}
+.selectwrap.open li{opacity:1;visibility:visible;transform:translateY(calc(var(--j)*var(--rh)));transition:opacity .3s .08s,transform .28s cubic-bezier(.2,.75,.25,1)!important}
+.dd-list::after{content:"";position:absolute;right:15px;top:calc(var(--rh)/2);width:7px;height:7px;border-right:1.8px solid var(--ink);border-bottom:1.8px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:opacity .2s;pointer-events:none}
+.selectwrap.open .dd-list::after{opacity:0}
+button:focus-visible,select:focus-visible,a:focus-visible,.dd-list li:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
-/* overlay text */
-.intro{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px),4vw) + 18px);top:calc(env(safe-area-inset-top,0px) + clamp(20px,6vh,64px));
-  max-width:min(34ch,calc(100vw - 68px));font-size:clamp(21px,2.5vw,34px);line-height:1.22;margin:0;
-  pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity .55s,transform .55s;
-  padding:16px 20px;border-radius:24px;margin-left:-18px;text-wrap:balance}
-.intro.on{opacity:1;transform:none}
-.intro .kicker{display:block;font-size:.55em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5em;font-weight:500}
+/* intro */
+.intro{position:fixed;left:calc(var(--px) + 238px);top:clamp(20px,5vh,48px);max-width:min(29ch,calc(100vw - 300px));
+  font-size:clamp(19px,2vw,29px);line-height:1.25;margin:0;padding:18px 26px 22px;
+  background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);pointer-events:none;opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity .55s,transform .55s,visibility 0s .55s,--g .35s;text-wrap:balance}
+.intro.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .55s,transform .55s,--g .35s}
+.intro .kicker{display:block;font-size:.58em;color:var(--muted);margin-bottom:.4em}
 .intro b{font-weight:600;color:var(--accent)}
-/* the "scroll on" button at the bottom and the step dots on the right: always visible during the intro */
-#hint{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);
-  font:inherit;font-size:clamp(17px,1.6vw,20px);color:var(--ink);border-radius:999px;padding:10px 22px 10px 24px;cursor:pointer;
-  display:inline-flex;align-items:center;gap:12px;white-space:nowrap;transition:opacity .4s,background .25s,box-shadow .25s}
+#hint{all:unset;position:fixed;left:calc(var(--px) + 238px);bottom:66px;font-size:20px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:12px;white-space:nowrap;
+  padding:9px 20px;background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);transition:opacity .4s,--g .35s}
 #hint .arr{display:inline-block;font-size:1.25em;line-height:1;color:var(--accent);animation:bob 1.6s ease-in-out infinite}
 #hint .cnt{font-size:.8em;color:var(--muted);font-variant-numeric:tabular-nums}
 @keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-#isteps{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;transition:opacity .4s}
-#isteps button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 4px;font-size:15px;color:var(--muted)}
-#isteps .lab{opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;white-space:nowrap;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
-#isteps button:hover .lab,#isteps button:focus-visible .lab,#isteps button.on .lab{opacity:1;transform:none}
-#isteps button.on .lab{color:var(--ink);font-weight:500}
-#isteps .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent);background:transparent;transition:background .25s,transform .25s}
-#isteps button.seen .dot{background:color-mix(in srgb,var(--accent) 35%,transparent)}
-#isteps button.on .dot{background:var(--accent);transform:scale(1.35)}
-body.free #hint,body.free #isteps{opacity:0;pointer-events:none}
-@media (max-width:640px){#isteps .lab{display:none}}
-@media (prefers-reduced-motion:reduce){#hint .arr{animation:none}}
+#isteps{position:fixed;left:calc(var(--px) + 16px);top:calc(2*var(--rh));transition:opacity .4s}
+#isteps button.seen{color:var(--muted)}
+body.free #hint,body.free #isteps{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){#hint .arr{animation:none}.dd-list::before,#isteps::before{transition:none}.dd-list,.dd-list li{transition:none!important}}
 
-#controls{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  opacity:0;pointer-events:none;transition:opacity .5s;max-width:calc(100vw - 32px)}
-body.free #controls{opacity:1;pointer-events:auto}
-#controls label{font-size:clamp(20px,2vw,28px)}
-.selectwrap{position:relative}
-#order,#glBtn,#yrBtn,.pill{appearance:none;-webkit-appearance:none;font:inherit;font-size:clamp(18px,1.8vw,24px);color:var(--ink);border-radius:999px;padding:8px 50px 8px 20px;cursor:pointer}
-.pill{padding:8px 20px}
-.selectwrap::after{content:"";position:absolute;right:20px;top:24px;width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .25s}
-.selectwrap.open::after{transform:translateY(-20%) rotate(-135deg)}
-#order{text-align:left;min-width:12.5em}
-#glBtn{text-align:left;min-width:8.5em}
-/* the open list: a frosted glass panel */
-.dd-list{position:absolute;left:0;top:calc(100% + 8px);min-width:100%;margin:0;padding:6px;list-style:none;box-sizing:border-box;z-index:10;
-  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);border-radius:24px;
-  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility 0s .2s,--g .35s}
-.selectwrap.open .dd-list{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .2s,--g .35s}
-.dd-list li{font-size:clamp(17px,1.6vw,21px);padding:9px 40px 9px 16px;border-radius:16px;cursor:pointer;white-space:nowrap;position:relative;outline:none;transition:background .15s}
-.dd-list li:hover,.dd-list li:focus-visible{background:var(--glass-hover)}
-/* each row of an open menu has its own glow, like a button; the row under the cursor stays see-through so the glow is not covered */
-.dd-list li{transition:background .15s,--g .35s}
-.dd-list li.glow{background:var(--glow)!important}
-.dd-list li.glow:hover,.dd-list li.glow:focus-visible{background:var(--glow),var(--glass-inner)!important}
-.dd-list li.dd-all{margin-bottom:6px}
-.dd-list li.dd-all::before{content:"";position:absolute;left:16px;right:16px;bottom:-4px;border-bottom:1px solid var(--glass-line)}
-.dd-list li:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
-.dd-list li[aria-selected="true"]{font-weight:600}
-.dd-list li[aria-selected="true"]::after{content:"";position:absolute;right:16px;top:50%;width:6px;height:11px;border-right:2.2px solid var(--accent);border-bottom:2.2px solid var(--accent);transform:translateY(-65%) rotate(45deg)}
-.round{width:44px;height:44px;border-radius:50%;color:var(--ink);font:inherit;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#tip{font-size:19px;color:var(--muted);width:100%}
-#legend{display:flex;gap:22px;font-size:18px;color:var(--muted);width:100%;margin-top:-4px}
+/* marks for glacier and order; the column itself lets drags through to the scene */
+#controls{position:fixed;left:calc(var(--px) + 16px);top:var(--rh);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s;z-index:3}
+body.free #controls{opacity:1;visibility:visible}
+body.free #controls :is(li,button){pointer-events:auto}
+#controls label{display:block;height:var(--rh);line-height:var(--rh);padding-left:calc(var(--tx) - var(--px) - 16px);font-size:13px;letter-spacing:-.04em;color:var(--muted)}
+.selectwrap{display:block;position:relative;margin-bottom:var(--rh)}
+#order,#glBtn,#yrBtn{display:none}
+#about,#skip{position:fixed;left:calc(var(--px) + 16px)}
+#about{bottom:calc(14px + var(--rh))}
+#skip{bottom:14px;pointer-events:auto}
+.pill:disabled{opacity:.35;cursor:default}
+#back,#nav,#controls #yrLabel,#yrWrap,#yrNav{display:none}
+body.single.timeline #nav,body.single.pick #nav{display:block;margin-top:var(--rh)}
+body.pick:not(.single) #controls #yrLabel,body.pick #yrWrap{display:block}
+body.pick #controls #orderLabel,body.pick #orderWrap{display:none}
+body.single #back{display:block}
+body.single #controls label,body.single #controls .selectwrap,body.single #tip,body.single #legend{display:none}
+#tip,#legend{position:fixed;top:18px;font-size:15px;letter-spacing:-.04em;color:var(--muted)}
+#tip{left:50%;transform:translateX(-50%);white-space:nowrap}
+@media (max-width:1060px){#tip,#legend{font-size:12px}#legend{gap:12px}}
+#legend{right:24px;display:flex;gap:22px}
 #legend span{display:inline-flex;align-items:center;gap:7px}
-#legend .sw{width:17px;height:17px;border-radius:4px;display:inline-block;border:1px solid var(--ice-edge)}
-#legend .sw.loss{background:linear-gradient(135deg,var(--ice-l1),var(--ice-r2))}
-#legend .sw.gain{background:linear-gradient(135deg,var(--gain-l1),var(--gain-r2));border-color:var(--gain-edge)}
-#back{display:none}
-/* previous / next year, only in the single view of the timeline */
-#nav{display:none;gap:8px}
-body.single.timeline #nav,body.single.pick #nav{display:inline-flex}
-/* "All glaciers": one block, the year is chosen instead of the order */
-#yrLabel,#yrWrap,#yrNav{display:none}
-body.pick #yrLabel,body.pick #yrWrap{display:inline-block}
-body.pick #yrNav{display:inline-flex;gap:8px}
-body.pick #orderLabel,body.pick #orderWrap{display:none}
-body.single #yrNav,body.single #yrLabel,body.single #yrWrap{display:none}
-#yrBtn{text-align:left;min-width:6.5em}
-#yrList{max-height:min(60vh,460px);overflow-y:auto}
-#yrNav .pill:disabled{opacity:.4;cursor:default;transform:none}
-.pill:disabled{opacity:.35;cursor:default;transform:none}
-body.single #back{display:inline-block}
-body.nolegend #legend{display:none}
-body.single #controls label,body.single .selectwrap,body.single #tip,body.single #legend{display:none}
+#legend .sw{width:15px;height:15px;display:inline-block;border:1px solid var(--ice-edge)}
+#legend .sw.loss{background:var(--ice-l2)}
+#legend .sw.gain{background:var(--gain-l1);border-color:var(--gain-edge)}
+body.nolegend #legend,body:has(#info.open) #legend{display:none}
 
-#zoom{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .5s}
-body.free #zoom{opacity:1;pointer-events:auto}
+.round{all:unset;box-sizing:border-box;width:36px;height:36px;text-align:center;line-height:34px;font-size:22px;color:var(--ink);cursor:pointer}
+.round:hover{color:var(--accent)}
 
-footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px calc(env(safe-area-inset-bottom,0px) + 14px);
-  font-size:15px;color:var(--muted);pointer-events:none}
-footer > *{pointer-events:auto;min-width:0}
-footer .src{flex:1}
+footer{position:fixed;left:calc(var(--px) + 238px);right:150px;bottom:18px;font-size:12px;letter-spacing:-.04em;color:var(--muted);pointer-events:none}
+footer > *{pointer-events:auto}
 footer a{color:inherit}
-#skip{font:inherit;font-size:clamp(16px,1.5vw,20px);color:var(--ink);border-radius:999px;padding:8px 20px;cursor:pointer;white-space:nowrap}
+body:has(#info.open) footer .long{display:none}
 
-#info{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 88px);width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 190px);overflow:auto;
-  border-radius:28px;padding:24px 26px;box-sizing:border-box;z-index:5;
-  transform:translateX(24px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s,--g .35s}
-#info.open{opacity:1;transform:none;pointer-events:auto}
-#info h2{font-size:52px;font-weight:500;margin:0;line-height:1}
-#info .glk{margin:0 0 .3em;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:500}
-#info .dates{color:var(--muted);margin:.4em 0 1em;font-size:16px}
-#info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 1em;font-variant-numeric:tabular-nums}
-#info dt{font-weight:500;font-size:16px;color:var(--muted);padding-top:3px}
+/* the figures in the single view: a frosted glass panel */
+#info{position:fixed;right:20px;top:56px;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 124px);overflow:auto;box-sizing:border-box;z-index:5;
+  padding:22px 26px 24px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  transform:translateX(24px);opacity:0;visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s .35s,--g .35s}
+#info.open{opacity:1;transform:none;visibility:visible;transition:opacity .35s,transform .35s,--g .35s}
+#info h2{font-size:64px;font-weight:500;margin:0;line-height:1;padding-right:30px}
+#info .glk{margin:0 0 .2em;font-size:17px;color:var(--muted)}
+#info .dates{color:var(--muted);margin:.4em 0 1.2em;font-size:17px}
+#info dl{display:grid;grid-template-columns:auto 1fr;margin:0 0 1.4em;font-variant-numeric:tabular-nums}
+#info dt,#info dd{border-bottom:1px solid var(--grid);padding:6px 0}
+#info dt{font-size:17px;color:var(--muted)}
 #info dd{margin:0;text-align:right}
-#info .big{grid-column:1/-1;text-align:left;font-size:34px;color:var(--accent);line-height:1.1;margin-bottom:6px}
-#info .bigl{grid-column:1/-1;font-weight:600;font-size:16px;color:var(--ink);padding:0}
-#info p{line-height:1.45;margin:.6em 0;font-size:17px;max-width:62ch}
-#info .calc{font-variant-numeric:tabular-nums;background:var(--glass-inner);border:1px solid var(--glass-line);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.6;overflow-x:auto;white-space:nowrap}
-#info h3{font-size:17px;margin:1.2em 0 .3em;font-weight:600}
-#info .cmp{background:var(--glass-inner);border:1px solid var(--glass-line);border-radius:18px;padding:14px 16px;margin:1em 0}
-#info .cmp p{margin:0 0 .7em}
-#info .cmp .pill{font-size:16px;padding:6px 16px}
-#close{position:absolute;right:14px;top:14px;width:40px;height:40px;font-size:24px}
+#info .big{grid-column:1/-1;text-align:left;font-size:38px;color:var(--accent);line-height:1.1;padding:0 0 10px}
+#info .bigl{grid-column:1/-1;font-weight:500;color:var(--ink);padding:0;border:0}
+#info p{line-height:1.42;margin:.6em 0;font-size:18px;max-width:62ch}
+#info .calc{font-variant-numeric:tabular-nums;font-size:15px;line-height:1.6;overflow-x:auto;white-space:nowrap}
+#info h3{font-size:18px;margin:1.4em 0 .3em;font-weight:600}
+#info .cmp{margin:1.4em 0}
+#info .cmp p{margin:0 0 .3em}
+#info .pill{display:inline-block;padding:0;font-size:17px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#info .pill:hover{text-decoration-thickness:2px}
+#close{position:sticky;top:0;float:right;margin:-8px -10px 0 0;font-size:28px;z-index:1}
 #info .sum{font-size:16px;color:var(--muted)}
+
+/* ---------- Small map: Switzerland in fine lines, the glacier itself as layers of cut paper ---------- */
+#map{position:fixed;right:20px;bottom:60px;width:290px;box-sizing:border-box;padding:10px 14px 12px;border-radius:14px;
+  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s,--g .35s}
+body.free:not(.single):not(:has(#info.open)) #map{opacity:1;visibility:visible;transition:opacity .5s,--g .35s}
+#map svg{display:block;width:100%;overflow:visible}
+#mapCH .land{fill:var(--ice-l1);fill-opacity:.5;stroke:var(--ice-edge);stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#mapCH .rows{fill:none;stroke:var(--ice-edge);stroke-width:.55;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#mapCH .gm{cursor:pointer;outline:none}
+#mapCH .gm .hit{fill:transparent}
+/* cursor on the map: the glaciers rise out of it like cut paper, the one under the cursor a bit more (lengths in map units, 1 px is about 13) */
+#mapCH .gm .gs{pointer-events:none;transform-box:fill-box;transform-origin:50% 50%;transition:transform .3s ease-out,filter .3s ease-out,fill .25s}
+#map:hover .gm .gs,#mapCH .gm:focus-visible .gs{transform:translateY(-14px) scale(var(--up,2.1));filter:drop-shadow(0 22px 14px rgba(19,49,59,.45))}
+#map:hover .gm:hover .gs{transform:translateY(-24px) scale(calc(var(--up,2.1)*1.3));filter:drop-shadow(0 34px 20px rgba(19,49,59,.5))}
+@media (prefers-reduced-motion:reduce){#mapCH .gm .gs{transition:none}}
+#mapRow{display:flex;gap:14px;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+#map #mapForm{flex:none;width:116px;height:112px}
+#map .p0{fill:var(--ice-l2)} #map .p1{fill:var(--ice-r1)} #map .p2{fill:var(--ice-r2)} #map .p3{fill:color-mix(in srgb,var(--ice-r2) 55%,var(--accent))}
+#mapForm path,#mapCH .gs path{stroke:color-mix(in srgb,var(--ice-edge) 70%,var(--accent));stroke-width:.7;stroke-opacity:.6;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+#mapTxt{font-size:15px;line-height:1.35;color:var(--muted);font-variant-numeric:tabular-nums}
+#mapTxt .pl{display:block;color:var(--ink);margin-bottom:4px}
+#mapTxt b{display:block;font-size:20px;line-height:1.15;font-weight:500;color:var(--ink);margin-bottom:4px}
+@media (max-height:560px),(max-width:760px){#map{display:none}}
 
 /* hover effects */
 .fx{pointer-events:none;transition:opacity .35s;animation:fxIn .2s ease-out}
@@ -304,7 +321,132 @@ footer a{color:inherit}
 @keyframes fxFall{0%{transform:translate(0,0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx,0px),var(--d));opacity:0}}
 @keyframes fxPuddle{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:.5}}
 @keyframes fxCap{from{opacity:0}to{opacity:.8}}
-@media (prefers-reduced-motion:reduce){.intro,#info,#controls,#zoom,.glabels,.rank,.block,.lm,.shg{transition:none}}
+@media (prefers-reduced-motion:reduce){.intro,#info,#controls,.glabels,.block,.lm,.shg{transition:none}.rank{animation:none!important}}
+
+/* ---------- Pop-up windows as flat frosted panes: hard edges, strong blur, monospaced labels ---------- */
+:root:root:root{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.32'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  --glass:var(--grain),linear-gradient(140deg,light-dark(rgba(255,255,255,.5),rgba(96,140,152,.34)),light-dark(rgba(190,226,234,.34),rgba(22,44,52,.4)));
+  --glass-hover:var(--glass); --glass-line:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.2));
+  --glass-shadow:0 0 44px light-dark(rgba(19,49,59,.16),rgba(0,0,0,.45)),inset 0 0 0 1px var(--glass-line);
+  --glass-blur:blur(13px) saturate(1.7)}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]){--grain:linear-gradient(transparent,transparent);--glass-blur:blur(13px) brightness(.42) saturate(1.7)}}
+:root:root:root[data-theme="dark"]{--grain:linear-gradient(transparent,transparent);--glass-blur:blur(13px) brightness(.42) saturate(1.7)}
+#info,#map,.intro,#hint{border:0;border-radius:0}
+/* outlined tags */
+#info .glk,#mapTxt b{display:inline-block;width:fit-content;box-sizing:border-box;border:1px solid var(--ink);border-radius:99px;padding:3px 11px;margin:0;
+  font-size:13px;line-height:1.35;font-weight:400;color:var(--ink);text-transform:uppercase;letter-spacing:0}
+
+#info{top:0;right:0;bottom:0;max-height:none;width:min(440px,100vw);padding:22px 28px 32px}
+#info h2{font-size:54px;font-weight:400;letter-spacing:-.04em;margin-top:22px}
+#info h2[style]{font-size:26px!important;letter-spacing:-.02em;line-height:1.2;text-transform:uppercase;margin-top:0}
+#info .dates{font-size:13px;line-height:1.5;margin:10px 0 34px;color:var(--ink);text-transform:uppercase}
+#info dl{font-size:14px;margin-bottom:34px}
+#info dt,#info dd{border:0;padding:3px 0;font-size:14px;line-height:1.4;color:var(--ink)}
+#info dt{text-transform:uppercase;font-weight:400}
+#info .bigl{padding-bottom:4px}
+#info .bigl::after{content:":"}
+#info .big{font-size:29px;letter-spacing:-.05em;color:var(--accent);padding-bottom:22px}
+#info p{font-size:14px;line-height:1.55}
+#info .cmp p{margin-bottom:14px}
+#info h3{font-size:14px;font-weight:400;text-transform:uppercase;margin-top:34px}
+#info h3::after{content:":"}
+#info .calc{font-size:11.5px;letter-spacing:-.02em}
+#info .sum{font-size:13px}
+#info .cmp .pill{height:auto;line-height:1.35;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:99px;padding:4px 12px;text-transform:uppercase;transition:background .2s,color .2s}
+#info .cmp .pill:hover{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));color:var(--ink)}
+#close{margin:-4px 0 0;width:46px;height:26px;line-height:24px;font-size:17px;border:1px solid var(--ink);border-radius:99px}
+
+.intro{font-size:clamp(15px,1.35vw,20px);line-height:1.4;letter-spacing:-.02em;max-width:min(34ch,calc(100vw - 300px));padding:18px 24px 22px}
+.intro .kicker{display:block;font-size:13px;margin-bottom:10px}
+.intro b{font-weight:500}
+#hint{font-size:14px;text-transform:uppercase;border:1px solid var(--ink);border-radius:99px;padding:7px 16px}
+#hint .cnt{font-size:13px;color:var(--ink)}
+
+#map{right:0;bottom:0;width:330px;padding:20px 24px 24px}
+#mapRow{border:0;padding-top:6px}
+#mapTxt{font-size:12.5px;line-height:1.5;color:var(--ink);letter-spacing:-.02em}
+#mapTxt b{margin-bottom:9px}
+
+/* the panes slide in from the side: the figures and the map from the right; in the intro the next text comes from the right and the last one leaves to the left */
+#info,#map{opacity:1!important;visibility:hidden;transform:translateX(100%);transition:transform .55s cubic-bezier(.3,.8,.25,1),visibility 0s .55s,--g .35s}
+/* the intro cards just appear while scrolling */
+.intro{transform:none;transition:opacity .25s,visibility 0s .25s,--g .35s}
+.intro.on{transition:opacity .35s .1s,--g .35s}
+#info.open,body.free:not(.single):not(:has(#info.open)) #map{visibility:visible;transform:none;transition:transform .55s cubic-bezier(.3,.8,.25,1),--g .35s}
+@media (prefers-reduced-motion:reduce){#info,#map,.intro,#info.open,.intro.on,body.free:not(.single):not(:has(#info.open)) #map{transition:none}}
+
+/* ---------- Type: bold tight grotesk for titles and figures, light grotesk for sentences, mono for small captions ---------- */
+#info h2,#info h2[style],#info .big,#mapTxt b,.sign .y,.ground text:not(.muted){font-family:var(--sans);font-weight:600}
+#info h2{font-size:104px;letter-spacing:-.065em;line-height:.86;margin:24px 0 16px -5px}
+#info h2[style]{font-size:46px!important;letter-spacing:-.05em;line-height:.95;text-transform:none;margin:0 0 20px -2px;padding-right:60px}
+#info .glk+h2[style]{margin-top:24px}
+#info .big{font-size:37px;letter-spacing:-.055em;line-height:1.05}
+#info p{font-family:var(--sans);font-size:17px;line-height:1.38;letter-spacing:-.015em}
+#info p.dates,#info .dates,#info p.calc,#info .calc{font-family:var(--font)}
+#info p.sum{font-size:15px}
+#info h3{font-size:13px}
+.intro{font-family:var(--sans);font-weight:400;font-size:clamp(20px,1.8vw,28px);line-height:1.14;letter-spacing:-.035em;max-width:min(25ch,calc(100vw - 300px))}
+.intro b{font-weight:600}
+.intro .kicker{font-family:var(--font);font-size:12px;line-height:1.35;letter-spacing:0;text-transform:uppercase;margin-bottom:14px}
+#scene .sign .y,#scene .ground text:not(.muted){letter-spacing:-.05em}
+#scene .dim text{font-family:var(--sans);font-weight:600;letter-spacing:-.04em}
+#glList li,#orderList li,#yrList li,#glBtn,#order,#yrBtn,#isteps .lab,#back,#prevb,#nextb,#yrPrev,#yrNext,#about,#skip{font-family:var(--sans);font-size:18px;letter-spacing:-.025em}
+#glList li[aria-selected="true"],#orderList li[aria-selected="true"],#yrList li[aria-selected="true"],#glBtn,#order,#yrBtn,#isteps button.on .lab{font-weight:600}
+#controls>label{font-size:12px;text-transform:uppercase;letter-spacing:0}
+#mapTxt b{border:0;border-radius:0;padding:0;font-size:32px;letter-spacing:-.055em;line-height:1;text-transform:none}
+
+/* signs: panes of milk glass (a real blur inside the moving scene would be far too slow) */
+:root{--sg1:light-dark(rgba(255,255,255,.92),rgba(84,96,101,.86));--sg2:light-dark(rgba(240,245,246,.78),rgba(34,43,47,.82))}
+.sign rect{fill:url(#gSign);stroke:light-dark(rgba(150,172,178,.55),rgba(255,255,255,.28))}
+.sign text{fill:var(--ink)}
+.sign .g{fill:var(--accent)}
+/* the chosen mark is a pill button at the end of its short line */
+.dd-list::before,#isteps::before{left:24px;width:184px;top:1px;height:calc(var(--rh) - 2px);box-sizing:border-box;clip-path:none;border:1px solid var(--ice-edge);border-radius:99px;
+  background:radial-gradient(40px circle at calc(var(--mx,0px) - 24px) calc(var(--my,0px) - var(--row,var(--i,0))*var(--rh)),color-mix(in srgb,var(--ice-r1) calc(var(--g)*95%),transparent),color-mix(in srgb,var(--ice-l2) calc(var(--g)*55%),transparent) 50%,transparent 100%),linear-gradient(140deg,light-dark(rgba(255,255,255,.75),rgba(120,132,137,.34)),light-dark(rgba(244,247,248,.55),rgba(34,43,47,.45)))}
+.dd-list li[aria-selected="true"]::before,#isteps button.on::before{opacity:1;width:24px!important}
+/* the stake is made of the same ice as the cubes */
+#pole{border:1px solid var(--ice-edge);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(var(--ice-edge) 1px,var(--ice-l2) 1px,var(--ice-l2) 50%,var(--ice-edge) 50%,var(--ice-edge) calc(50% + 1px),var(--ice-top) calc(50% + 1px),var(--ice-top)) 0 calc(var(--rh)*-.5)/100% calc(2*var(--rh))}
+
+/* intro card with more air */
+.intro{font-size:clamp(19px,1.6vw,25px);line-height:1.38;letter-spacing:-.012em;max-width:min(32ch,calc(100vw - 300px));padding:26px 34px 32px;text-wrap:pretty}
+.intro .kicker{font-size:13px;letter-spacing:.03em;margin-bottom:18px}
+#hint{border-color:var(--ice-edge);letter-spacing:.01em}
+/* single view: the pane already says the year, so there is no card above the block */
+body.single .block:is(.sel,.gone) .sign,body.single .signw:is(.sel,.gone) .sign{visibility:hidden}
+#hint{--glass:linear-gradient(140deg,light-dark(rgba(255,255,255,.75),rgba(120,132,137,.34)),light-dark(rgba(244,247,248,.55),rgba(34,43,47,.45)))}
+#info .glk,#info .cmp .pill,#close{border-color:var(--ice-edge)}
+/* the cross is drawn, so it sits exactly in the middle of the button */
+#close{font-size:0;background-image:linear-gradient(45deg,transparent calc(50% - .7px),currentColor calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px)),linear-gradient(-45deg,transparent calc(50% - .7px),currentColor calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px));background-size:9px 9px;background-position:50% 50%;background-repeat:no-repeat}
+#close:hover{background-color:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14))}
+/* the glaciers on the small map of Switzerland */
+#mapCH .gs path{fill:var(--accent);stroke:var(--accent);stroke-opacity:1}
+/* intro: one square of the grid shows how big it is */
+#gcell{pointer-events:none;opacity:0;transition:opacity .35s}
+#gcell.on{opacity:1}
+#gcell .cf{fill:var(--ice-r1);opacity:0}
+#gcell .cl{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+#gcell .ct{fill:var(--accent);font-family:var(--sans);font-weight:600;letter-spacing:-.04em;opacity:0}
+#gcell.on .cl{stroke-dashoffset:0;transition:stroke-dashoffset 1.3s cubic-bezier(.5,0,.2,1) .7s}
+#gcell.on .cf{opacity:.75;transition:opacity .6s 1.8s}
+#gcell.on .ct{opacity:1;transition:opacity .5s 1.5s}
+#gcell.on .ct~.ct{transition-delay:1.8s}
+@media (prefers-reduced-motion:reduce){#gcell,#gcell.on *{transition:none!important}}
+/* the hint stands above the legend, at the right edge */
+#tip{left:auto;right:24px;top:18px;transform:none;font-size:20px;line-height:26px;letter-spacing:-.015em;color:var(--muted)}
+#legend{top:56px}
+body:has(#info.open) #tip{display:none}
+@media (max-width:1060px){#tip{font-size:17px}#legend{font-size:14px}}
+/* more air in the button "Compare with another landmark" */
+#info .cmp .pill{padding:8px 18px;margin-top:14px;font-size:14px;line-height:20px;letter-spacing:.015em;word-spacing:.08em}
+/* a fine line leads from the chosen glacier to its name */
+#mapCH .lead{fill:none;stroke:var(--ice-edge);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
+#mapCH .lead.draw{stroke-dasharray:1;animation:lead .7s ease-out both}
+@keyframes lead{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#mapCH .lead.draw{animation:none}}
+/* letters in the scene keep their shape at every zoom, so they need not be laid out again in each frame */
+#world text{text-rendering:geometricPrecision}
 </style>
 </head>
 <body>
@@ -314,6 +456,7 @@ footer a{color:inherit}
     <defs>
       <pattern id="gridMinor" patternUnits="userSpaceOnUse" width="100" height="100"><path d="M0 0H100M0 0V100"/></pattern>
       <pattern id="gridMajor" patternUnits="userSpaceOnUse" width="500" height="500"><path d="M0 0H500M0 0V500"/></pattern>
+      <linearGradient id="gSign" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sg1)"/><stop offset="1" style="stop-color:var(--sg2)"/></linearGradient>
       <linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ice-l1)"/><stop offset="1" style="stop-color:var(--ice-l2)"/></linearGradient>
       <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ice-r1)"/><stop offset="1" style="stop-color:var(--ice-r2)"/></linearGradient>
       <linearGradient id="gGL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gain-l1)"/><stop offset="1" style="stop-color:var(--gain-l2)"/></linearGradient>
@@ -327,19 +470,18 @@ footer a{color:inherit}
 <div id="scroller" aria-hidden="true"></div>
 
 <p class="intro" data-step="0"><span class="kicker">Rhône Glacier · 2022</span>In a single year, the Rhône Glacier lost <b>44.7 million cubic metres</b> of ice. Pressed into one block, that would be a cube with edges <b>355 metres</b> long.</p>
-<p class="intro" data-step="1"><span class="kicker">Next to it, at the same scale</span>Zurich’s Prime Tower is 126 metres tall. It would take <b>almost three</b> of them stacked up to reach the top of the cube. The Grossmünster’s towers reach not even a fifth of the way.</p>
-<p class="intro" data-step="2"><span class="kicker">Longer than the Federal Palace</span>The Federal Palace in Bern is about <b>300 metres</b> long. Each edge of the cube is longer still.</p>
-<p class="intro" data-step="3"><span class="kicker">Room on top</span>A football pitch measures 105 × 68 metres. The top of the cube alone would hold <b>17 football pitches</b>.</p>
-<p class="intro" data-step="4"><span class="kicker">45 measured years</span>Each block is one year. GLAMOS measured the Rhône Glacier from 1885 to 1909 and from 2007 to 2026. In five years the glacier grew: those blocks are dark blue.</p>
+<p class="intro" data-step="1"><span class="kicker">Next to it, at the same scale</span>To reach the top of the cube, you would have to stack <b>2.8 Prime Towers</b> (126 m) or <b>5.7 Grossmünsters</b> (62 m) on top of each other.</p>
+<p class="intro" data-step="2"><span class="kicker">Longer than the Federal Palace</span>One edge of the cube is as long as <b>1.2 Federal Palaces</b> (300 m long) side by side. To reach the top, you would have to stack <b>5.9 of them</b> (60 m tall).</p>
+<p class="intro" data-step="3"><span class="kicker">45 measured years</span>Each block is one year. GLAMOS measured the Rhône Glacier from 1885 to 1909 and from 2007 to 2026. In five years the glacier grew: those blocks are dark blue.</p>
 <nav id="isteps" aria-label="Intro steps">
   <button type="button"><span class="lab">One year of ice</span><span class="dot"></span></button>
   <button type="button"><span class="lab">Prime Tower</span><span class="dot"></span></button>
   <button type="button"><span class="lab">Federal Palace</span><span class="dot"></span></button>
-  <button type="button"><span class="lab">Football pitch</span><span class="dot"></span></button>
   <button type="button"><span class="lab">All years</span><span class="dot"></span></button>
 </nav>
-<button id="hint" type="button"><span class="ht">Scroll to continue</span><span class="arr" aria-hidden="true">↓</span><span class="cnt">1 / 5</span></button>
+<button id="hint" type="button"><span class="ht">Scroll to continue</span><span class="arr" aria-hidden="true">↓</span><span class="cnt">1 / 4</span></button>
 
+<div id="pole" aria-hidden="true"></div>
 <div id="controls">
   <label id="glLabel">Glacier</label>
   <span class="selectwrap" id="glWrap">
@@ -353,7 +495,7 @@ footer a{color:inherit}
       <li role="option" tabindex="-1" data-v="otemma" aria-selected="false">Otemma</li>
     </ul>
   </span>
-  <label id="orderLabel">Sort by</label>
+  <label id="orderLabel">Arrange by</label>
   <span class="selectwrap" id="orderWrap">
     <button type="button" id="order" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="orderLabel order">Year</button>
     <ul class="dd-list" id="orderList" role="listbox" aria-labelledby="orderLabel">
@@ -361,7 +503,7 @@ footer a{color:inherit}
       <li role="option" tabindex="-1" data-v="timeline" aria-selected="false">Timeline</li>
       <li role="option" tabindex="-1" data-v="decade" aria-selected="false">Decade</li>
       <li role="option" tabindex="-1" data-v="loss" aria-selected="false">Largest loss first</li>
-      <li role="option" tabindex="-1" data-v="total" aria-selected="false">All ice in one block</li>
+      <li role="option" tabindex="-1" data-v="total" aria-selected="false">All in one block</li>
     </ul>
   </span>
   <button class="pill" id="back" type="button">← All years</button>
@@ -372,16 +514,15 @@ footer a{color:inherit}
   </span>
   <span id="yrNav"><button class="pill" id="yrPrev" type="button" aria-label="Previous year">‹</button><button class="pill" id="yrNext" type="button" aria-label="Next year">›</button></span>
   <span id="nav"><button class="pill" id="prevb" type="button" aria-label="Previous year">‹</button><button class="pill" id="nextb" type="button" aria-label="Next year">›</button></span>
-  <button class="round" id="about" type="button" aria-label="How this was calculated">i</button>
+  <button id="about" type="button" >How it was calculated</button>
   <span id="tip">Click a block to see it on its own, next to a Swiss landmark.</span>
   <span id="legend"><span><i class="sw loss"></i>Ice lost</span><span><i class="sw gain"></i>Ice gained</span></span>
 </div>
 
-<div id="zoom">
-  <button class="round" id="zin" type="button" aria-label="Zoom in">+</button>
-  <button class="round" id="zout" type="button" aria-label="Zoom out">−</button>
-  <button class="round" id="zfit" type="button" aria-label="Fit to screen" style="font-size:17px">⤢</button>
-</div>
+<aside id="map" aria-label="Where the glacier lies in Switzerland">
+  <svg id="mapCH" role="group" aria-label="Map of Switzerland with the five glaciers"></svg>
+  <div id="mapRow"><svg id="mapForm" aria-hidden="true"></svg><div id="mapTxt" aria-live="polite"></div></div>
+</aside>
 
 <aside id="info" aria-live="polite">
   <button class="round" id="close" type="button" aria-label="Close">×</button>
@@ -520,8 +661,9 @@ let lastOrder='';
 function addSign(g,x,y,z,w,h,lines){
   const q=P(x,y,z+h);
   const s=el('g',{class:'sign',transform:`matrix(${mL()},${q[0]},${q[1]})`},g);
-  el('rect',{width:w,height:h,rx:2},s);
-  lines.forEach(([txt,size,yy,cls])=>{const t=el('text',{x:w*0.08,y:yy,'font-size':size,class:cls||''},s);t.textContent=txt;});
+  el('rect',{width:w,height:h},s);
+  // a long line gets smaller letters instead of leaving the sign
+  lines.forEach(([txt,size,yy,cls])=>{const t=el('text',{x:w*0.08,y:yy,'font-size':Math.min(size,+(w*0.85/(txt.length*0.5)).toFixed(1)),class:cls||''},s);t.textContent=txt;});
   return s;
 }
 
@@ -579,7 +721,7 @@ function drawBlock(it){
   // In the timeline (front view) the cube to the right is closer and would cover the sign,
   // so there the sign moves to its own layer above all cubes.
   if(view==='front'){
-    if(!it.sl){it.sl=el('g',{},gSigns);it.sl.__it=it;it.sl.appendChild(sign);syncSignClasses(it);
+    if(!it.sl){it.sl=el('g',{},gSigns);it.sl.__it=it;if(it.out)it.sl.style.display='none';it.sl.appendChild(sign);syncSignClasses(it);
       if(it.cur)it.sl.setAttribute('transform',it.el.getAttribute('transform')||'');}
   }else if(it.sl){g.appendChild(sign);it.sl.remove();it.sl=null;}
   if(it.meltG||it.meltT){if(it.meltRaf)cancelAnimationFrame(it.meltRaf);it.meltRaf=0;if(it.meltG){it.meltG.remove();it.meltG=null;}}
@@ -628,6 +770,25 @@ function outline(g){
   g.querySelectorAll('polygon,polyline').forEach(n=>n.getAttribute('points').trim().split(/\s+/).forEach(s=>{const [x,y]=s.split(',').map(Number);out.push([x,y]);}));
   return out;
 }
+// Neighbouring lines (or windows without an outline) of the same kind become one path: looks the same, draws faster.
+const NOEDGE=/^(bwin|gwin|band|green|twin)$/;
+function mergeSmall(g){
+  let run=[], kind='';
+  const flush=()=>{
+    if(run.length>1){
+      const d=run.map(n=>n.tagName==='line'?`M${(+n.getAttribute('x1')).toFixed(2)},${(+n.getAttribute('y1')).toFixed(2)}L${(+n.getAttribute('x2')).toFixed(2)},${(+n.getAttribute('y2')).toFixed(2)}`:'M'+n.getAttribute('points').trim().replace(/\s+/g,'L')+'Z').join('');
+      const path=el('path',{class:run[0].getAttribute('class'),d}); if(run[0].tagName==='line')path.setAttribute('fill','none');
+      run[0].replaceWith(path); run.slice(1).forEach(n=>n.remove());
+    }
+    run=[];
+  };
+  for(const n of [...g.children]){
+    const c=n.getAttribute('class')||'', k=n.tagName==='line'?'line '+c:n.tagName==='polygon'&&NOEDGE.test(c)?'poly '+c:'';
+    if(!k||k!==kind)flush();
+    kind=k; if(k)run.push(n);
+  }
+  flush();
+}
 function landmark({name,cls,w,dp,draw,sign,signAt,shadows,cmp}){
   const g=el('g',{class:'lm '+(cls||'')},gItems), sg=el('g',{class:'shg lsh'},gShadow);
   const it={kind:'lm',name,el:g,sh:sg,w,dp,sy:signAt[1],cmp,cur:{x:0,y:0}};
@@ -635,10 +796,12 @@ function landmark({name,cls,w,dp,draw,sign,signAt,shadows,cmp}){
     g.replaceChildren(); sg.replaceChildren();
     draw(g);
     const bx=outline(g);
+    mergeSmall(g);
     (shadows||[]).forEach(([x,y,ww,dd,h])=>el('polygon',{class:'shadow',points:pts(shadowPts(ww,dd,h,x,y))},sg));
-    const shh=104, sw=Math.max(250,...sign.map(([t,size])=>t.length*size*0.56+40));
+    // exactly the same card as above the blocks; the place behind the comma is left out so that the name stays big
+    const shh=SH, sw=SW, rows=[[sign[0][0].split(',')[0],62,SH*0.5,'y'],[sign[1][0],30,SH*0.84]];
     const [sx,sy,sz]=signAt;
-    addSign(g,sx,sy,sz,sw,shh,sign);
+    addSign(g,sx,sy,sz,sw,shh,rows);
     const q=P(sx,sy,sz+shh), ax=[sw*PJ.ax[0],sw*PJ.ax[1]], dn=[-shh*PJ.az[0],-shh*PJ.az[1]];
     bx.push(q,[q[0]+ax[0],q[1]+ax[1]],[q[0]+dn[0],q[1]+dn[1]],[q[0]+ax[0]+dn[0],q[1]+ax[1]+dn[1]]);
     it.box=bx; it.sw=sw;
@@ -988,16 +1151,10 @@ const LMS=Object.values(LM);
 
 // ---------- Layouts ----------
 function layoutYear(){
-  // one block per year in rows; each run of consecutive measured years gets its own group with a heading
-  const cols=D.length>60?12:7,pos=new Map(),labels=[];
-  let y=0;
-  SERIES.forEach((run,k)=>{
-    run.forEach((d,i)=>pos.set(d,{x:(i%cols)*S,y:y+Math.floor(i/cols)*S}));
-    const a=run[0].year,b=run[run.length-1].year;
-    const sub=k===0?(SERIES.length>1?'The first series of measurements':`${run.length} measured years`):`There are no measurements for ${gapTexts(' – ')[k-1]}`;
-    labels.push({x:30,y,z:rowTop(run.slice(0,cols)),text:a===b?`${a}`:`${a} – ${b}`,sub});
-    y+=Math.ceil(run.length/cols)*S+S*0.9;
-  });
+  // one block per year in rows, all measured years in one group
+  const cols=D.length>60?12:7,pos=new Map();
+  D.forEach((d,i)=>pos.set(d,{x:(i%cols)*S,y:Math.floor(i/cols)*S}));
+  const labels=[{x:30,y:0,z:rowTop(D.slice(0,3)),text:spanText(' – ')}];
   return {pos,labels};
 }
 // Decades: one summed block each, 3 per row; the year blocks fly into their decade block and disappear
@@ -1011,8 +1168,8 @@ function layoutDecade(){
     D.filter(y=>Math.floor(y.year/10)*10===d.dec).forEach(y=>pos.set(y,{x:p.x+b.e/2-S/2,y:p.y+b.e/2-S/2}));
   });
   // one heading only: each decade block carries its own sign with the decade and the volume
-  const top=Math.max(...DECS.map(b=>b.e))+12+SH*2.4+160;
-  const labels=[{x:30,y:0,z:top,text:'One block per decade',sub:'Ice melted in the years with a loss'}];
+  const top=Math.max(...DECS.slice(0,2).map(b=>b.e))+12+SH*2.4-130;
+  const labels=[{x:30,y:0,z:top,text:'One block per decade'}];
   return {pos,labels,maxY:Math.ceil(DECS.length/decCols())*decCell()};
 }
 // Timeline: all year blocks in one line, in order, centred on the same line; a labelled gap between runs of measurements
@@ -1021,26 +1178,26 @@ function layoutTimeline(){
   let x=0;
   const maxE=list=>Math.max(...list.map(d=>d.e));
   SERIES.forEach((run,k)=>{
-    if(k>0){labels.push({x:x+60,y:S/2,z:260,text:'No measurements',sub:gapTexts(' – ')[k-1]});x+=BREAK;}
+    if(k>0){labels.push({x:x+60,y:S/2,z:260,text:'No measurements'});x+=BREAK;}
     const x0=x;
     run.forEach(d=>{const e=byYear[d.year].e;pos.set(d,{x:x-(S-e)/2,y:0});x+=e+GAP;});
     const a=run[0].year,b=run[run.length-1].year;
-    labels.push({x:x0,y:S/2-maxE(run)/2,z:maxE(run)+12+SH+140,text:a===b?`${a}`:`${a} – ${b}`,sub:`${run.length} measured years`});
+    labels.push({x:x0,y:S/2-maxE(run)/2,z:maxE(run.slice(0,4))+12+SH+60,text:a===b?`${a}`:`${a} – ${b}`});
   });
   // how long the row is: all cubes edge to edge (the small gaps in the view are only for readability)
   const len=D.reduce((a,d)=>a+d.e,0), big=Math.max(...D.map(d=>d.e));
   labels.push({dim:true,x0:0,x1:x-GAP,y:S/2+big/2+120});
   const f=Math.max(1.6,(x-GAP)/4200);              // the longer the row, the bigger the text, so it stays readable
   const lastE=Math.max(...D.slice(-6).map(d=>d.e));
-  labels.push({x:x-GAP,y:S/2,z:lastE+12+SH+90*f,size:f,anchor:'end',fit:true,
-    text:len>=1000?`${f1.format(len/1000)} km`:`${f0.format(len)} m`,sub:`${D.length} cubes edge to edge`});
+  labels.push({x:x-GAP,y:S/2,z:lastE+12+SH+50+20*f,size:f,anchor:'end',fit:true,
+    text:len>=1000?`${f1.format(len/1000)} km`:`${f0.format(len)} m`});
   return {pos,labels,maxY:S};
 }
 function layoutLoss(){
   const pos=new Map(),labels=[],cols=7;
   const order=D.slice().sort((a,b)=>b.ice-a.ice);
   order.forEach((d,i)=>pos.set(d,{x:(i%cols)*S,y:Math.floor(i/cols)*S}));
-  labels.push({x:30,y:0,z:rowTop(order.slice(0,cols)),text:'Largest loss first',sub:'The number on the ground shows the rank'});
+  labels.push({x:30,y:0,z:rowTop(order.slice(0,3)),text:'Largest loss first'});
   return {pos,labels};
 }
 const totalMaxY=()=>Math.max(6.4*S,TOTAL.e+2*S);
@@ -1049,17 +1206,17 @@ function layoutTotal(){
   // all year blocks fly into the middle of the big block and disappear
   const pos=new Map(), t=totalPos(), E=TOTAL.e;
   D.forEach(d=>pos.set(d,{x:t.x+E/2-S/2,y:t.y+E/2-S/2}));
-  const labels=[{x:t.x+30,y:t.y,z:E+12+SH*2.4+160,text:'All the ice in one block',sub:`${losses.length} years with a loss · ${spanText(' – ')}`}];
+  const labels=[{x:t.x+30,y:t.y,z:E+12+SH*2.4+20,text:'All the ice in one block'}];
   return {pos,labels,maxY:totalMaxY()};
 }
-const rowTop=list=>Math.max(...list.map(d=>d.e))+12+SH+140;
+const rowTop=list=>Math.max(...list.map(d=>d.e))+12+SH+10;   // just above the signs
 // "All glaciers": only the block of the chosen year; all other years wait hidden at the same place
 let selYear=null, shownYear=null;   // chosen year, and the year the scene shows at the moment
 const selD=()=>D.find(d=>d.year===selYear)||D[D.length-1];
 function layoutPick(){
   const pos=new Map(), d=selD(), n=d.parts?d.parts.length:1;
   D.forEach(x=>pos.set(x,{x:0,y:0}));
-  const labels=[{x:30,y:0,z:rowTop([d])+SH*0.3,text:`All five glaciers in ${d.year}`,sub:`Aletsch, Corbassière, Rhône, Findel and Otemma added up into one block`}];
+  const labels=[{x:30,y:0,z:rowTop(D),text:`All five glaciers in ${d.year}`}];
   return {pos,labels,maxY:S};
 }
 const LAYOUTS={year:layoutYear,timeline:layoutTimeline,decade:layoutDecade,loss:layoutLoss,total:layoutTotal,pick:layoutPick};
@@ -1097,8 +1254,7 @@ function drawLabels(labels,instant){
     const k=l.size||1;
     if(k>1)g.dataset.size=k;
     const an=l.anchor||'start';
-    let t=el('text',{y:0,'font-size':120*k,'stroke-width':16*k,'text-anchor':an},g);t.textContent=l.text;
-    if(l.sub){t=el('text',{y:78*k,'font-size':54*k,'stroke-width':12*k,class:'muted','text-anchor':an},g);t.textContent=l.sub;}
+    const t=el('text',{y:0,'font-size':165*k,'text-anchor':an},g);t.textContent=l.text;
   });
   if(!instant){const g=gLabels;requestAnimationFrame(()=>requestAnimationFrame(()=>g.classList.remove('out')));}
 }
@@ -1110,28 +1266,63 @@ function place(it){
     const c=P(it.w/2,it.dp/2,0), k=Math.max(0.001,it.scale).toFixed(4);
     tr+=` translate(${c[0].toFixed(2)},${c[1].toFixed(2)}) scale(${k}) translate(${(-c[0]).toFixed(2)},${(-c[1]).toFixed(2)})`;
   }
+  if(it.tr===tr&&it.trSl===it.sl)return;                    // has not moved: nothing to redraw
+  it.tr=tr; it.trSl=it.sl;
   it.el.setAttribute('transform',tr); it.sh.setAttribute('transform',tr); if(it.sl)it.sl.setAttribute('transform',tr);
 }
+// Puts the children into the given order, but touches only those that have to change places:
+// the longest run that is already in order stays where it is.
+function reorder(parent,els){
+  const at=new Map(); let i=0; for(const c of parent.children)at.set(c,i++);
+  const tails=[], prev=new Array(els.length).fill(-1);
+  els.forEach((e,k)=>{
+    const v=at.get(e); if(v===undefined)return;
+    let lo=0,hi=tails.length; while(lo<hi){const m=(lo+hi)>>1;if(at.get(els[tails[m]])<v)lo=m+1;else hi=m;}
+    prev[k]=lo?tails[lo-1]:-1; tails[lo]=k;
+  });
+  const keep=new Set(); for(let k=tails.length?tails[tails.length-1]:-1;k>=0;k=prev[k])keep.add(els[k]);
+  for(let k=els.length-1,next=null;k>=0;k--){if(!keep.has(els[k]))parent.insertBefore(els[k],next);next=els[k];}
+}
 function sortDepth(){
-  const dep=i=>(i.cur.x+i.w/2)*PJ.ax[1]+(i.cur.y+i.dp/2)*PJ.ay[1];
+  const dep=i=>(i.cur.x+i.w/2)*PJ.ax[1]+(i.cur.y+i.dp/2)*PJ.ay[1]
+    +(layout==='pick'&&i.kind==='block'&&i.d.year===shownYear?1:0);   // "All glaciers": the chosen year is in front of the year that fades out
   let s=items.slice().sort((a,b)=>dep(a)-dep(b));
   // in the single view, the chosen block and landmark are always drawn on top of the faded rest
   // (while paging, both blocks stay in front, so the landmark disappears behind them)
   if(single)s=s.filter(i=>i!==single&&i!==pick&&i!==stepOld).concat(stepping?[pick,stepOld,single].filter(Boolean):[single,pick]);
-  const key=s.map(i=>items.indexOf(i)).join(',');
-  if(key!==lastOrder){lastOrder=key;s.forEach(i=>{gItems.appendChild(i.el);if(i.sl)gSigns.appendChild(i.sl);});}
+  items.forEach((it,i)=>{it.ix=i;});
+  const key=s.map(i=>i.ix).join(',');
+  if(key!==lastOrder){lastOrder=key;reorder(gItems,s.map(i=>i.el));reorder(gSigns,s.filter(i=>i.sl).map(i=>i.sl));}
 }
 
 // ---------- Camera ----------
 let W=innerWidth,H=innerHeight,cam={x:0,y:0,k:1},free=false,layout='year';
+let far=false;
+// While things move, blocks outside the window are left out completely. Afterwards they are all there again.
+let anyOut=false;
+function offScreen(b){
+  const p=P(b.cur.x+b.e/2,b.cur.y+b.e/2,b.e/2), R=(b.e*2+300*b.sc)*cam.k+60, x=(p[0]-cam.x)*cam.k+W/2, y=(p[1]-cam.y)*cam.k+H/2;
+  return x<-R||x>W+R||y<-R||y>H+R;
+}
+function setOut(b,out){
+  if(!!b.out===out)return;
+  b.out=out; const v=out?'none':'';
+  b.el.style.display=v; b.sh.style.display=v; if(b.sl)b.sl.style.display=v;
+}
+function cull(){
+  if(free&&(anim||morph)){anyOut=true;for(const b of blocks)setOut(b,offScreen(b));}
+  else if(anyOut){anyOut=false;for(const b of blocks)setOut(b,false);}
+}
 function applyCam(){
+  cull();
   world.setAttribute('transform',`translate(${W/2},${H/2}) scale(${cam.k}) translate(${-cam.x},${-cam.y})`);
   for(const b of blocks){
     const dimOn=b.fs*cam.k>=7, signOn=!(30*b.sc*cam.k<5&&62*b.sc*cam.k<9);
     if(b.dimOn!==dimOn){b.dimOn=dimOn;b.dim.style.display=dimOn?'':'none';}
     if(b.signOn!==signOn){b.signOn=signOn;b.sign.style.display=signOn?'':'none';}
   }
-  updateGrid();
+  if(far!==(58*cam.k<4)){far=!far;svg.classList.toggle('far',far);}
+  updateGrid(); 
   // very big headings (like the length of the timeline) fade out when you zoom in close
   if(gLabels)for(const g of gLabels.querySelectorAll('[data-size]')){const px=120*g.dataset.size*cam.k;g.style.opacity=px>130?Math.max(0,1-(px-130)/90).toFixed(2):'';}
 }
@@ -1145,8 +1336,8 @@ function fit(list,getPos,pad){
   const k=Math.max(1e-4,Math.min((W-pad.l-pad.r)/(x1-x0),(H-pad.t-pad.b)/(y1-y0)));
   return {k,x:(x0+x1)/2-((pad.l+W-pad.r)/2-W/2)/k,y:(y0+y1)/2-((pad.t+H-pad.b)/2-H/2)/k};
 }
-const overviewPad=()=>({l:24,r:84,t:100,b:70});
-const singlePad=()=>({l:40,r:Math.min(420,W-32)+56,t:100,b:80});
+const overviewPad=()=>({l:250,r:40,t:88,b:60});   // left: the stake with its words
+const singlePad=()=>({l:250,r:Math.min(440,W-32)+40,t:100,b:80});
 function visibleIn(it,lay){
   if(it.kind!=='block')return lay!=='timeline';
   const g=it.d.group||'yb';
@@ -1156,9 +1347,50 @@ function visibleIn(it,lay){
 const visible=it=>visibleIn(it,layout);
 // labels the camera has to keep in view (worked out in the current viewing direction)
 let fitLabels=[];
-const labelBox=l=>{const k=l.size||1, w=Math.max(l.text.length*0.62*120,(l.sub||'').length*0.6*54)*k, u0=l.anchor==='end'?-w:0, u1=u0+w;
+const labelBox=l=>{const k=l.size||1, w=l.text.length*0.5*165*k, u0=l.anchor==='end'?-w:0, u1=u0+w;
   return {cur:{x:0,y:0},box:[P(l.x+u0,l.y,l.z+110*k),P(l.x+u1,l.y,l.z+110*k),P(l.x+u0,l.y,l.z-100*k),P(l.x+u1,l.y,l.z-100*k)]};};
-const fitAll=(getPos=it=>it.cur)=>fit(items.filter(visible).concat(fitLabels.map(labelBox)),getPos,overviewPad());
+// The overview keeps clear of the small map in the corner: if something would lie behind the map,
+// the view leaves room to the right of the blocks or below them, whichever shows the blocks bigger.
+let mapKey='', mapBox=null;
+function mapRect(){
+  if(mapKey!==W+'x'+H){mapKey=W+'x'+H;const m=document.getElementById('map');mapBox=m.offsetWidth?{x:m.offsetLeft,y:m.offsetTop}:null;}
+  return mapBox;
+}
+function fitClear(list,getPos){
+  const pad=overviewPad(), c=fit(list,getPos,pad), m=mapRect();
+  if(!m)return c;
+  const hits=c=>list.some(it=>{
+    const g=getPos(it)||it.cur,o=P(g.x,g.y);
+    return it.box.some(q=>(o[0]+q[0]-c.x)*c.k+W/2>m.x-14&&(o[1]+q[1]-c.y)*c.k+H/2>m.y-14);
+  });
+  if(!hits(c))return c;
+  if(layout==='timeline')return fit(list,getPos,{...pad,t:Math.min(260,Math.max(90,m.y*0.42)),b:H-m.y+14});   // the line goes on to the right, so it passes above the map
+  // give way only as far as needed: the biggest view in which nothing lies behind the map
+  let best=null;
+  for(let u=0;u<=1;u+=.125)for(let v=0;v<=1;v+=.125){
+    const t=fit(list,getPos,{...pad,r:lerp(pad.r,W-m.x+14,u),b:lerp(pad.b,H-m.y+14,v)});
+    if((!best||t.k>best.k)&&!hits(t))best=t;
+  }
+  return best||fit(list,getPos,{...pad,r:W-m.x+14});
+}
+// Views with a single block: the heading always begins at the same place on the screen, whichever glacier or year is
+// shown. The view is as big as that allows: everything inside the margins and nothing behind the map.
+function fitAnchored(list,getPos,l){
+  const pad=overviewPad(), m=mapRect(), q=P(l.x,l.y,l.z), ax=pad.l+(W-pad.l-pad.r)*0.14, ay=Math.max(pad.t+50,H*(layout==='total'?0.29:0.17));
+  const pts=[];
+  for(const it of list){const g=getPos(it)||it.cur,o=P(g.x,g.y);for(const b of it.box)pts.push([o[0]+b[0]-q[0],o[1]+b[1]-q[1]]);}
+  let k=fit(list,getPos,pad).k;
+  for(const [x,y] of pts){
+    if(x>0)k=Math.min(k,(W-pad.r-ax)/x); else if(x<0)k=Math.min(k,(ax-pad.l+40)/-x);
+    if(y>0)k=Math.min(k,(H-pad.b-ay)/y); else if(y<0)k=Math.min(k,(ay-20)/-y);
+  }
+  if(m)for(let i=0;i<60&&pts.some(([x,y])=>ax+x*k>m.x-14&&ay+y*k>m.y-14);i++)k*=0.97;
+  return {k,x:q[0]+(W/2-ax)/k,y:q[1]+(H/2-ay)/k};
+}
+const fitAll=(getPos=it=>it.cur)=>{
+  const list=items.filter(visible).concat(fitLabels.map(labelBox));
+  return (layout==='total'||layout==='pick')&&lastLabels[0]?fitAnchored(list,getPos,lastLabels[0]):fitClear(list,getPos);
+};
 // The camera a view starts with. The timeline is very long, so it starts close to a few blocks
 // (at the beginning, or around the block that was just looked at); zooming out still shows the whole line.
 const TL_NEAR=10;
@@ -1166,21 +1398,20 @@ function viewCam(getPos=it=>it.cur,around){
   if(layout!=='timeline')return fitAll(getPos);
   const i=Math.max(0,yearOrder.indexOf(around)), a=Math.max(0,Math.min(i-Math.floor(TL_NEAR/2),yearOrder.length-TL_NEAR));
   const list=around?yearOrder.slice(a,a+TL_NEAR):yearOrder.slice(0,TL_NEAR);
-  return fit(list,getPos,overviewPad());
+  return fitClear(list,getPos);
 }
 function camLerp(a,b,t){return {x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),k:Math.exp(lerp(Math.log(a.k),Math.log(b.k),t))};}
 
 // ---------- Intro: the landmarks appear one by one next to the 2022 cube, then walk back to their row ----------
 // Scroll progress t (0…1): when each text card shows, and where a click on its step dot scrolls to.
-const IN={cards:[[0,.16],[.16,.36],[.36,.56],[.56,.76],[.76,1.01]], go:[0,.25,.45,.65,1]};
+const IN={cards:[[0,.2],[.2,.48],[.48,.76],[.76,1.01]], go:[0,.36,.65,.965]};
 // landmark, starts growing at, fully grown at
-const STAGE=()=>[[LM.prime,.13,.21],[LM.gross,.19,.27],[LM.bund,.37,.45],[LM.field,.57,.65]];
+const STAGE=()=>[[LM.prime,.16,.27],[LM.gross,.24,.34],[LM.bund,.49,.6]];
 function stagePos(l){
   const b=byYear[2022], p=home.get(b)||b.cur, e=b.e;
   if(l===LM.prime)return besidePos(b,l);
   if(l===LM.gross){const q=besidePos(b,LM.prime);return {x:q.x+Math.max(LM.prime.w,LM.prime.sw)+60,y:q.y+20};}
   if(l===LM.bund)return {x:p.x-l.w*0.45,y:p.y+e+300};
-  if(l===LM.field)return {x:p.x+e+120,y:p.y+e+140};
   return home.get(l)||l.cur;
 }
 function introStage(t){
@@ -1199,43 +1430,78 @@ function introStage(t){
     const o=done?'':show.toFixed(3);
     for(const n of parts(it))if(n.style.opacity!==o){n.style.transition='none';n.style.opacity=o;}
   }
-  if(gLabels)gLabels.style.opacity=done?'':show.toFixed(3);
+  if(gLabels)gLabels.style.opacity=done&&free?'':'0';                // the heading would lie behind the text card, so it comes after it
   sortDepth();
 }
+// Lower edge of a text card, so the camera keeps the cube's sign below it (measured once per window size).
+let cardKey='', cardEnds=[];
+function cardEnd(i){
+  const key=W+'x'+H;
+  if(key!==cardKey){cardKey=key;cardEnds=steps.map(s=>s.offsetTop+s.offsetHeight);}
+  return cardEnds[i];
+}
+document.fonts.ready.then(()=>{cardKey='';if(!free&&!anim){cam=introCam(progress());applyCam();}});
+let k4={};   // the overview at the end of the intro, worked out once per window size
 function introCam(t){
   introStage(t);
   const b=byYear[2022];
   const c=P(b.cur.x+b.e,b.cur.y+b.e,b.e);
   const k0=0.1*Math.min(W,H)/b.fs;
   const K0={k:k0,x:c[0]-0.07*W/k0,y:c[1]-0.14*H/k0};
-  const pad={l:30,r:Math.min(170,W*0.15),t:Math.min(H*0.36,280),b:160};
+  const pad=i=>({l:250,r:60,t:Math.max(Math.min(H*0.36,280),Math.max(cardEnd(i-1),cardEnd(i))+20),b:150});
   const at=it=>it===b?(home.get(b)||b.cur):stagePos(it);
-  const K1=fit([b,LM.prime,LM.gross],at,pad), K2=fit([b,LM.prime,LM.gross,LM.bund],at,pad), K3=fit([b,LM.prime,LM.gross,LM.bund,LM.field],at,pad);
-  const K4=fitAll(it=>home.get(it)||it.cur);
-  const keys=[[0,K0],[.07,K0],[.2,K1],[.31,K1],[.43,K2],[.51,K2],[.63,K3],[.78,K3],[.95,K4]];
+  const K1=fit([b,LM.prime,LM.gross],at,pad(1)), K2=fit([b,LM.prime,LM.gross,LM.bund],at,pad(2));
+  if(k4.home!==home||k4.w!==W||k4.h!==H||k4.labels!==lastLabels)k4={home,w:W,h:H,labels:lastLabels,cam:fitAll(it=>home.get(it)||it.cur)};
+  const K4=k4.cam;
+  const keys=[[0,K0],[.08,K0],[.27,K1],[.42,K1],[.57,K2],[.78,K2],[.95,K4]];
   if(t>=keys[keys.length-1][0])return K4;
   let i=0; while(t>=keys[i+1][0])i++;
   const [ta,A]=keys[i],[tb,B]=keys[i+1];
   return A===B?A:camLerp(A,B,smooth((t-ta)/(tb-ta)));
 }
 
+// One square of the ground grid draws itself in the intro, with its size written along two edges.
+const gCell=el('g',{id:'gcell'}); world.insertBefore(gCell,gGrid.nextSibling);
+let cellKey='';
+function introCell(t){
+  const b=byYear[2022], h=b&&home.get(b), on=!free&&!!h&&t>=.23&&t<.75;
+  if(on){
+    const x=Math.ceil((h.x+b.e*0.3)/100)*100, y=Math.ceil((h.y+b.e+30)/100)*100;   // a real square of the grid, in front of the cube
+    if(cellKey!==x+','+y){
+      cellKey=x+','+y; gCell.replaceChildren();
+      const c=[P(x,y+100),P(x,y),P(x+100,y),P(x+100,y+100)], d='M'+c.map(q=>q.map(v=>v.toFixed(2)).join(',')).join('L')+'Z';
+      el('path',{class:'cf',d},gCell); el('path',{class:'cl',d,pathLength:1},gCell);
+      const lab=(q,u,v)=>{el('text',{class:'ct',x:0,y:29,'font-size':30,'text-anchor':'middle',transform:`matrix(${u},${v},${q})`},gCell).textContent='100 m';};
+      lab(P(x+50,y+103),PJ.ax.slice(0,2),PJ.ay.slice(0,2));
+      lab(P(x+103,y+50),PJ.ay.slice(0,2).map(n=>-n),PJ.ax.slice(0,2));
+    }
+  }
+  gCell.classList.toggle('on',on);
+}
+
 // ---------- Scroll / intro ----------
 const steps=[...document.querySelectorAll('.intro')], hint=document.getElementById('hint'), skip=document.getElementById('skip');
-function progress(){const m=document.documentElement.scrollHeight-innerHeight;return m>0?clamp(scrollY/m):1;}
+// The last text stands still for a good stretch of scrolling, so there is time to read it.
+// Pairs: how far the page is scrolled, how far the intro is.
+const PACE=[[0,0],[.72,.955],[.97,.98],[1,1]];
+const pace=(v,i,o)=>{let n=0;while(n<PACE.length-2&&v>PACE[n+1][i])n++;const a=PACE[n],b=PACE[n+1];return lerp(a[o],b[o],clamp((v-a[i])/(b[i]-a[i])));};
+function progress(){const m=document.documentElement.scrollHeight-innerHeight;return m>0?pace(clamp(scrollY/m),0,1):1;}
 function onScroll(){
   const t=progress();
   const wasFree=free; free=t>0.985;
   document.body.classList.toggle('free',free);
   const cur=Math.max(0,IN.cards.findIndex(([a,z])=>t>=a&&t<z));
-  steps.forEach((s,i)=>s.classList.toggle('on', !free && i===cur));
+  steps.forEach((s,i)=>{s.classList.toggle('on',!free&&i===cur);s.classList.toggle('past',free||i<cur);});
+  dots[0].parentNode.style.setProperty('--i',cur);
   dots.forEach((d,i)=>{d.classList.toggle('on',i===cur);d.classList.toggle('seen',i<cur);d.setAttribute('aria-current',i===cur?'step':'false');});
+  introCell(t);
   const last=cur===IN.cards.length-1;
   hint.querySelector('.ht').textContent=last?'Scroll on to explore all years':'Scroll to continue';
   hint.querySelector('.cnt').textContent=`${cur+1} / ${IN.cards.length}`;
-  // whoever stops in the last step is taken to the overview after a moment, so nobody gets stuck before the end
+  // whoever stops in the last step is taken to the overview after 15 seconds (enough to read the text), so nobody gets stuck before the end
   clearTimeout(finishTimer);
-  if(!free&&t>=IN.cards[IN.cards.length-1][0])finishTimer=setTimeout(()=>{if(!free)scrollToT(1);},1100);
-  skip.textContent=free?'Watch the intro again':'Skip intro';
+  if(!free&&t>=IN.cards[IN.cards.length-1][0])finishTimer=setTimeout(()=>{if(!free)scrollToT(1);},15000);
+  skip.textContent=free?'Replay intro':'Skip intro';
   // Once the overview is reached, the page no longer scrolls: back to the intro only with the button.
   if(free&&!wasFree){introStage(1);cam=fitAll();applyCam();document.documentElement.classList.add('locked');}
   if(!free){
@@ -1248,14 +1514,14 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});
 const dots=[...document.querySelectorAll('#isteps button')];
 let finishTimer=0;
-const scrollToT=t=>scrollTo({top:t*(document.documentElement.scrollHeight-innerHeight),behavior:reduced?'auto':'smooth'});
+const scrollToT=t=>scrollTo({top:pace(t,1,0)*(document.documentElement.scrollHeight-innerHeight),behavior:reduced?'auto':'smooth'});
 dots.forEach((d,i)=>d.addEventListener('click',()=>scrollToT(IN.go[i])));
 hint.addEventListener('click',()=>{
   const t=progress(), next=IN.go.find(g=>g>t+0.02);
   scrollToT(next===undefined?1:next);
 });
 skip.addEventListener('click',()=>{
-  if(free){document.documentElement.classList.remove('locked');   // "Watch the intro again" unlocks the scrolling
+  if(free){document.documentElement.classList.remove('locked');   // "Replay intro" unlocks the scrolling
     if(gl!=='rhone'){setGlUI('rhone');setGlacier('rhone',true);}}
   const top=free?0:document.documentElement.scrollHeight;
   scrollTo({top,behavior:reduced?'auto':'smooth'});
@@ -1282,10 +1548,11 @@ function animate(tg,camTo,order,dur=1300,bumps=null,camDur=dur+400,fades=null,sc
   }
   if(camTo&&!(cam.k>1e-3))cam={...camTo};                  // camera never set up properly (e.g. hidden window): jump
   anim={t0:performance.now(),camFrom:{...cam},camTo,dur,camDur};
+  svg.classList.add('moving');
   requestAnimationFrame(tick);
 }
 function tick(now){
-  if(!anim)return;
+  if(!anim){svg.classList.remove('moving');return;}
   const dur=anim.dur;let done=true;
   for(const it of items){const raw=clamp((now-anim.t0-it.delay)/dur);if(raw<1)done=false;const p=ease(raw);
     it.cur.x=lerp(it.from.x,it.to.x,p);it.cur.y=lerp(it.from.y,it.to.y,p)+(it.bump?Math.sin(Math.PI*raw)*it.bump:0);
@@ -1296,7 +1563,7 @@ function tick(now){
   if(free&&anim.camTo){const p=ease(clamp((now-anim.t0)/anim.camDur));if(p<1)done=false;cam=camLerp(anim.camFrom,anim.camTo,p);}
   else if(!free) cam=introCam(progress());
   applyCam();
-  if(done){anim=null;for(const it of items){if(it.fade)clearFade(it);if(it.sc2){it.sc2=null;it.scale=1;place(it);}}}else requestAnimationFrame(tick);
+  if(done){anim=null;svg.classList.remove('moving');cull();for(const it of items){if(it.fade)clearFade(it);if(it.sc2){it.sc2=null;it.scale=1;place(it);}}}else requestAnimationFrame(tick);
 }
 // ---------- Fading an item together with its shadow ----------
 // CSS opacity transitions are cut short whenever the drawing order changes (the element is moved),
@@ -1352,7 +1619,8 @@ function morphTo(want,order){
     for(const it of movers){
       const r=clamp((now-t0-it.delay)/dur); if(r<1)busy=true;
       const p=ease(r); it.cur={x:lerp(it.from.x,it.to.x,p),y:lerp(it.from.y,it.to.y,p)};
-      it.build(); place(it);
+      if(!(it.out&&offScreen(it)))it.build();
+      place(it);
     }
     sortDepth();
     cam=camLerp(camStart,camEnd,e); applyCam();
@@ -1379,6 +1647,15 @@ function setView(name){
 }
 // Put an item at its place in the current layout at once (also stops any running move for it).
 function snapHome(it){const p=home.get(it);it.cur={...p};it.from={...p};it.to={...p};place(it);}
+// The old block's sign and edge lengths leave first, then the new ones come: never both at once.
+function swapTexts(a,b){
+  if(reduced)return;
+  for(const [it,out] of [[a,true],[b,false]])for(const n of [it.sign,it.dim]){
+    const o=out?+getComputedStyle(n).opacity:0;
+    n.getAnimations().forEach(x=>x.cancel());
+    n.animate(out?[{opacity:o},{opacity:0,offset:.08},{opacity:0}]:[{opacity:0},{opacity:0,offset:.42},{opacity:1,offset:.78},{opacity:1}],{duration:out?1700:950});
+  }
+}
 function setLayout(name,instant){
   stopAllFx();
   if(morph)finishMorph();
@@ -1402,7 +1679,7 @@ function setLayout(name,instant){
   if(viewTimer){clearTimeout(viewTimer);viewTimer=null;world.classList.remove('switch');}
   if(want!==view){
     const lineUp=['year','loss','timeline'];
-    if(instant){setView(want);}
+    if(instant||reduced){setView(want);}   // "reduced motion": change the view at once, without turning
     else if(free&&lineUp.includes(old)&&lineUp.includes(name)){morphTo(want,order);return;}
     else{
       world.classList.add('switch');
@@ -1418,7 +1695,7 @@ function setLayout(name,instant){
       return;
     }
   }
-  drawLabels(labels,instant);
+  drawLabels(labels,instant||(old==='pick'&&name==='pick'));
   if(instant){for(const it of items){it.cur={...tg.get(it)};place(it);}sortDepth();anim=null;return;}
   // "All glaciers", another year: one block turns smoothly into the other. Both stand on the same middle,
   // the old one grows or shrinks to the new size while it fades out, the new one starts at the old size and fades in.
@@ -1426,6 +1703,7 @@ function setLayout(name,instant){
     const a=byYear[prevShown], b=byYear[shownYear], r=b.e/a.e;
     const fades=new Map([[a,[1,0,0.45,0.9]],[b,[0,1,0.05,0.5]]]), scales=new Map([[a,[1,r,0,1]],[b,[1/r,1,0,1]]]);
     animate(tg,null,null,950,null,950,fades,scales);
+    swapTexts(a,b);
     return;
   }
   // Summing up and splitting: blocks that disappear into a summed block fly into it, shrink and dissolve,
@@ -1453,12 +1731,31 @@ function setLayout(name,instant){
   }
   syncFades(before);
 }
+// Marks on the stake: the chosen one can be reached with the Tab key, and the pennant slides to its row.
+function setMarks(opts){
+  const i=Math.max(0,opts.findIndex(o=>o.getAttribute('aria-selected')==='true'));
+  opts.forEach((o,j)=>{o.tabIndex=j===i?0:-1;o.style.setProperty('--j',j);});
+  if(opts[0]){const l=opts[0].parentNode.style;l.setProperty('--i',i);l.setProperty('--n',opts.length);}
+}
+// Closed, a list shows only its chosen mark; the first click (or key) opens it, the next one chooses.
+function foldMarks(wrap,close){
+  const list=wrap.querySelector('.dd-list'), open=e=>{e.preventDefault();e.stopPropagation();clearTimeout(foldTimers.get(wrap));wrap.classList.add('open');};
+  list.addEventListener('click',e=>{if(!wrap.classList.contains('open'))open(e);},true);
+  list.addEventListener('keydown',e=>{
+    if(!wrap.classList.contains('open')){if(['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))open(e);}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const o=list.querySelector('[aria-selected="true"]');if(o)o.focus();close(false);}
+  },true);
+}
+// After a choice the list stays open until the pennant has arrived at the new mark, so its way there can be seen.
+const foldTimers=new Map();
+function foldLater(wrap,close){clearTimeout(foldTimers.get(wrap));foldTimers.set(wrap,setTimeout(()=>close(false),reduced?0:430));}
+// The rounded outline of the pennant, for the current height of a row.
 // ---------- "Sort by" menu: a custom dropdown so the open list can be frosted glass too ----------
 const orderBtn=document.getElementById('order'), orderWrap=document.getElementById('orderWrap'), orderOpts=[...document.querySelectorAll('#orderList [role=option]')];
-function setOrderUI(v){orderOpts.forEach(o=>o.setAttribute('aria-selected',String(o.dataset.v===v)));orderBtn.textContent=orderOpts.find(o=>o.dataset.v===v).textContent;}
+function setOrderUI(v){orderOpts.forEach(o=>o.setAttribute('aria-selected',String(o.dataset.v===v)));orderBtn.textContent=orderOpts.find(o=>o.dataset.v===v).textContent;setMarks(orderOpts);}
 function openOrder(){orderWrap.classList.add('open');orderBtn.setAttribute('aria-expanded','true');(orderOpts.find(o=>o.getAttribute('aria-selected')==='true')||orderOpts[0]).focus();}
 function closeOrder(focusBtn){if(!orderWrap.classList.contains('open'))return;orderWrap.classList.remove('open');orderBtn.setAttribute('aria-expanded','false');if(focusBtn)orderBtn.focus();}
-function chooseOrder(v){setOrderUI(v);closeOrder(true);if(v!==layout)setLayout(v);}
+function chooseOrder(v){setOrderUI(v);foldLater(orderWrap,closeOrder);if(v!==layout)setLayout(v);}
 orderBtn.addEventListener('click',()=>orderWrap.classList.contains('open')?closeOrder(false):openOrder());
 orderBtn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openOrder();}});
 orderOpts.forEach((o,i)=>{
@@ -1467,7 +1764,6 @@ orderOpts.forEach((o,i)=>{
     if(e.key==='ArrowDown'){e.preventDefault();orderOpts[Math.min(i+1,orderOpts.length-1)].focus();}
     else if(e.key==='ArrowUp'){e.preventDefault();orderOpts[Math.max(i-1,0)].focus();}
     else if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseOrder(o.dataset.v);}
-    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeOrder(true);}
     else if(e.key==='Tab'){closeOrder(false);}
   });
 });
@@ -1475,10 +1771,10 @@ document.addEventListener('pointerdown',e=>{if(!orderWrap.contains(e.target))clo
 
 // ---------- "Glacier" menu: switch to another glacier; all views stay, with that glacier's data ----------
 const glBtn=document.getElementById('glBtn'), glWrap=document.getElementById('glWrap'), glOpts=[...document.querySelectorAll('#glList [role=option]')];
-function setGlUI(v){glOpts.forEach(o=>o.setAttribute('aria-selected',String(o.dataset.v===v)));glBtn.textContent=GLACIERS[v].short;}
+function setGlUI(v){glOpts.forEach(o=>o.setAttribute('aria-selected',String(o.dataset.v===v)));glBtn.textContent=GLACIERS[v].short;setMarks(glOpts);setMap(v);}
 function openGl(){glWrap.classList.add('open');glBtn.setAttribute('aria-expanded','true');(glOpts.find(o=>o.getAttribute('aria-selected')==='true')||glOpts[0]).focus();}
 function closeGl(focusBtn){if(!glWrap.classList.contains('open'))return;glWrap.classList.remove('open');glBtn.setAttribute('aria-expanded','false');if(focusBtn)glBtn.focus();}
-function chooseGl(v){setGlUI(v);closeGl(true);setGlacier(v);}
+function chooseGl(v){setGlUI(v);foldLater(glWrap,closeGl);setGlacier(v);}
 glBtn.addEventListener('click',()=>glWrap.classList.contains('open')?closeGl(false):openGl());
 glBtn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openGl();}});
 glOpts.forEach((o,i)=>{
@@ -1487,7 +1783,6 @@ glOpts.forEach((o,i)=>{
     if(e.key==='ArrowDown'){e.preventDefault();glOpts[Math.min(i+1,glOpts.length-1)].focus();}
     else if(e.key==='ArrowUp'){e.preventDefault();glOpts[Math.max(i-1,0)].focus();}
     else if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseGl(o.dataset.v);}
-    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeGl(true);}
     else if(e.key==='Tab'){closeGl(false);}
   });
 });
@@ -1506,7 +1801,6 @@ function fillYears(){
       if(e.key==='ArrowDown'){e.preventDefault();yrOpts[Math.min(i+1,yrOpts.length-1)].focus();}
       else if(e.key==='ArrowUp'){e.preventDefault();yrOpts[Math.max(i-1,0)].focus();}
       else if(e.key==='Enter'||e.key===' '){e.preventDefault();chooseYr(d.year);}
-      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeYr(true);}
       else if(e.key==='Tab'){closeYr(false);}
     });
     yrList.appendChild(o);return o;
@@ -1516,14 +1810,14 @@ function fillYears(){
 function setYrUI(){
   const y=selD().year, i=D.findIndex(d=>d.year===y);
   yrOpts.forEach(o=>o.setAttribute('aria-selected',String(+o.dataset.v===y)));
-  yrBtn.textContent=y;
+  yrBtn.textContent=y; setMarks(yrOpts);
   const a=D[i-1], b=D[i+1];
   yrPrev.textContent=a?`‹ ${a.year}`:'‹'; yrPrev.disabled=!a;
   yrNext.textContent=b?`${b.year} ›`:'›'; yrNext.disabled=!b;
 }
 function openYr(){yrWrap.classList.add('open');yrBtn.setAttribute('aria-expanded','true');const o=yrOpts.find(o=>o.getAttribute('aria-selected')==='true')||yrOpts[0];if(o){o.scrollIntoView({block:'center'});o.focus({preventScroll:true});}}
 function closeYr(focusBtn){if(!yrWrap.classList.contains('open'))return;yrWrap.classList.remove('open');yrBtn.setAttribute('aria-expanded','false');if(focusBtn)yrBtn.focus();}
-function chooseYr(y){closeYr(true);if(y===selD().year)return;selYear=y;setYrUI();if(layout==='pick')setLayout('pick');}
+function chooseYr(y){foldLater(yrWrap,closeYr);if(y===selD().year)return;selYear=y;setYrUI();if(layout==='pick')setLayout('pick');}
 yrBtn.addEventListener('click',()=>yrWrap.classList.contains('open')?closeYr(false):openYr());
 yrBtn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();openYr();}});
 yrPrev.addEventListener('click',()=>{const i=D.findIndex(d=>d.year===selD().year);if(D[i-1])chooseYr(D[i-1].year);});
@@ -1679,7 +1973,7 @@ function roundedPath(ptsArr,r){
   const n=ptsArr.length; let d='';
   for(let i=0;i<n;i++){
     const p0=ptsArr[(i-1+n)%n], p=ptsArr[i], p1=ptsArr[(i+1)%n];
-    const l0=Math.hypot(p[0]-p0[0],p[1]-p0[1]), l1=Math.hypot(p1[0]-p[0],p1[1]-p[1]);
+    const l0=Math.hypot(p[0]-p0[0],p[1]-p0[1])||1, l1=Math.hypot(p1[0]-p[0],p1[1]-p[1])||1;   // never 0: points can fall together
     const r0=Math.min(r,l0/2), r1=Math.min(r,l1/2);
     const a=[p[0]+(p0[0]-p[0])*r0/l0,p[1]+(p0[1]-p[1])*r0/l0], b=[p[0]+(p1[0]-p[0])*r1/l1,p[1]+(p1[1]-p[1])*r1/l1];
     d+=(i?'L':'M')+a[0].toFixed(2)+','+a[1].toFixed(2)+'Q'+p[0].toFixed(2)+','+p[1].toFixed(2)+' '+b[0].toFixed(2)+','+b[1].toFixed(2);
@@ -1795,7 +2089,7 @@ function showBlock(it){
       <dt>Cube edge</dt><dd>${f0.format(d.e)} m</dd>
       ${sorted.map(p=>`<dt>${GLACIERS[p.key].short}</dt><dd>${val(p)}</dd>`).join('')}
       <dt>As water</dt><dd>${mio(Math.abs(d.water))}</dd>
-      ${d.rank?`<dt>Rank</dt><dd>${d.rank} of ${losses.length} years with a loss</dd>`:''}</dl>
+      </dl>
       ${n<5?`<p>GLAMOS has no measurements for ${GL_KEYS.filter(k=>!d.parts.some(p=>p.key===k)).map(k=>GLACIERS[k].short).join(', ')} in ${d.year}, so ${n<4?'they are':'it is'} not part of this block.</p>`:''}
       ${d.parts.some(p=>p.gain)&&d.parts.some(p=>!p.gain)?`<p>Some glaciers lost ice and some gained ice this year. The block shows the result of all of them together.</p>`:''}
       ${cmp}<h3>How this was calculated</h3><div class="calc">
@@ -1806,7 +2100,7 @@ function showBlock(it){
     infobody.innerHTML=`${kick}<h2>${d.year}</h2><p class="dates">${dates}</p>
       <dl><dt class="bigl">Gain instead of loss</dt><dd class="big" style="color:var(--gain)">+${f0.format(-d.ice)} m³ of ice</dd>
       <dt>Cube edge</dt><dd>${f0.format(d.e)} m</dd>
-      <dt>Mass balance</dt><dd>${signed(d.ba/1000)} m w.e.</dd>
+      
       <dt>Glacier area</dt><dd>${f2.format(d.area)} km²</dd></dl>
       <p>This year, more snow stayed on the glacier than melted in summer. The glacier grew, so this block is dark blue.</p>
       ${cmp}${calc(d,m2)}`;
@@ -1814,10 +2108,10 @@ function showBlock(it){
     infobody.innerHTML=`${kick}<h2>${d.year}</h2><p class="dates">${dates}</p>
       <dl><dt class="bigl">Ice melted</dt><dd class="big">${f0.format(d.ice)} m³</dd>
       <dt>Cube edge</dt><dd>${f0.format(d.e)} m</dd>
-      <dt>Mass balance</dt><dd>${signed(d.ba/1000)} m w.e.</dd>
+      
       <dt>Glacier area</dt><dd>${f2.format(d.area)} km²</dd>
       <dt>As water</dt><dd>${mio(d.water)}</dd>
-      <dt>Rank</dt><dd>${d.rank} of ${losses.length} years with a loss</dd></dl>
+      </dl>
       ${cmp}${calc(d,m2)}`;
   }
   info.classList.add('open');
@@ -1839,6 +2133,7 @@ function showAbout(){
     ${GLACIERS[gl].all?`<p><b>All glaciers:</b> the block adds up the ice of all five glaciers in one year. GLAMOS has measured all five every year only since 2020 (Otemma from 2020, Findel from 2005, Rhône from 2007, Corbassière from 1997, Aletsch from 1915), so only the years from 2020 can be chosen. Earlier years would leave out some glaciers and would not be comparable.</p>`:''}
     <p><b>${glName()}, measured years:</b> ${spanText()}, ${D.length} years in total.${SERIES.length>1?` There are no annual measurements for ${gapTexts().join(' and ')}.`:''} Across all ${losses.length} years with a loss, ${mio(total)} of ice melted.</p>
     <p><b>Source:</b> GLAMOS (2026). Swiss Glacier Mass Balance, release 2026, Glacier Monitoring Switzerland, doi:10.18750/massbalance.2026.r2026. File “massbalance_observation”, ${glName()} (${GLACIERS[gl].id}).</p>
+    <p><b>Map:</b> glacier shapes, lengths and elevations from GLAMOS, Swiss Glacier Inventory 2016 (release 2020, aerial images 2015–2017), doi:10.18750/inventory.sgi2016.r2020. National border and municipalities © swisstopo. The place named is the municipality with the largest part of the glacier. The shapes are strongly simplified. The lines of Switzerland rise where there is much glacier area, and the layers inside a glacier are distances from its edge, not heights.</p>
     <p class="sum">The landmarks use approximate, publicly known measurements, not GLAMOS data: Prime Tower 126 m, Grossmünster 62 m to the tower tips, football pitch 105 × 68 m, Jet d’Eau 140 m, Chapel Bridge 204 m long, Zurich HB main hall 131 × 43 × 26 m, ZHdK Toni-Areal 170 × 90 m with a 75 m tower (simplified shape), Bernina Express with 7 panorama coaches of about 16.5 m each (trains vary in length), Federal Palace in Bern a little over 300 m long with the cross on its dome at about 60 m (simplified shape). The Matterhorn shows only its last 1’218 m, from the Hörnli hut (3’260 m) to the summit (4’478 m), in a simplified shape. The grid on the ground is 100 m.</p>`;
   info.classList.add('open');
 }
@@ -1896,11 +2191,12 @@ prevb.addEventListener('click',()=>stepSingle(-1));
 nextb.addEventListener('click',()=>stepSingle(1));
 
 // ---------- Glow under the cursor on frosted glass ----------
-const GLASS='.pill,.round,#order,#glBtn,#yrBtn,#skip,.dd-list li,.dd-list,#info';
+const GLASS='#map,#info,.intro,.dd-list,#isteps';
 document.querySelectorAll(GLASS).forEach(n=>n.classList.add('glow'));
 // The glow follows the cursor with a slight delay: each frame it moves a part of the way to the cursor.
 let hotEl=null, glowRaf=0;
 const glowPos={x:0,y:0,tx:0,ty:0};
+// The stake is narrow, so it already glows when the cursor is close to it.
 function glowStep(){
   glowRaf=0;
   if(!hotEl)return;
@@ -1943,7 +2239,8 @@ svg.addEventListener('pointerup',e=>{
   drag=null;document.body.classList.remove('dragging');
 });
 svg.addEventListener('pointercancel',()=>{drag=null;document.body.classList.remove('dragging');});
-const kRange=()=>{const k=fitAll().k;return [k*0.35,Math.max(8,k*40)];};
+let kKey='', kFit=1;
+const kRange=()=>{const key=[gl,layout,shownYear,W,H,single?1:0].join();if(key!==kKey||anim){kKey=key;kFit=fitAll().k;}const k=kFit;return [k*0.35,Math.max(8,k*40)];};
 function zoomAt(f,cx,cy){
   const [kmin,kmax]=kRange(), k=Math.max(kmin,Math.min(kmax,cam.k*f));
   const wx=cam.x+(cx-W/2)/cam.k, wy=cam.y+(cy-H/2)/cam.k;     // world point under the pointer stays put
@@ -1987,19 +2284,76 @@ let gK=null;
 addEventListener('gesturestart',e=>{if(!free)return;e.preventDefault();gK=cam.k;});
 addEventListener('gesturechange',e=>{if(!free||gK===null)return;e.preventDefault();zoomAt(gK*e.scale/cam.k,e.clientX,e.clientY);});
 addEventListener('gestureend',()=>{gK=null;});
-function zoomBy(f){
-  const from={...cam},to={...cam,k:cam.k*f};const t0=performance.now();
-  (function z(now){const p=ease(clamp((now-t0)/350));cam=camLerp(from,to,p);applyCam();if(p<1)requestAnimationFrame(z);})(t0);
-}
 const fitNow=()=>single?fit([single,pick],it=>it.cur,singlePad()):fitAll();
-document.getElementById('zin').addEventListener('click',()=>zoomBy(1.5));
-document.getElementById('zout').addEventListener('click',()=>zoomBy(1/1.5));
-document.getElementById('zfit').addEventListener('click',()=>{const from={...cam},to=fitNow(),t0=performance.now();
-  (function z(now){const p=ease(clamp((now-t0)/600));cam=camLerp(from,to,p);applyCam();if(p<1)requestAnimationFrame(z);})(t0);});
-
 addEventListener('resize',()=>{W=innerWidth;H=innerHeight;cam=free?fitNow():introCam(progress());applyCam();});
 
+// ---------- Small map (shapes made by daten/karte.py) ----------
+// Glacier shapes from the GLAMOS Swiss Glacier Inventory 2016, national border from swisstopo, both strongly simplified.
+// Units: 100 m, seen from above, north is up. The lines rise where there is much glacier area (no elevation data).
+// The paper layers inside a glacier are distances from its edge (neither heights nor ice thickness).
+const MAP={"ch":"M152,1568L161,1555L151,1531L217,1443L182,1408L315,1283L384,1247L403,1220L447,1192L452,1176L431,1149L454,1106L458,1063L434,1020L483,970L489,980L576,952L608,912L653,886L632,869L641,852L671,842L670,821L754,770L760,760L747,753L834,674L824,626L865,616L880,596L876,584L912,573L906,543L880,530L849,544L777,552L781,530L804,513L803,494L822,493L824,463L871,440L857,395L886,384L926,402L966,385L992,400L1021,396L998,453L1045,458L1055,478L1118,454L1173,461L1213,422L1187,412L1196,393L1225,412L1248,400L1254,383L1245,366L1263,374L1270,358L1261,351L1248,358L1246,345L1296,303L1310,306L1313,290L1336,304L1356,282L1378,287L1392,277L1375,292L1386,316L1347,321L1373,350L1391,353L1469,325L1489,291L1541,292L1556,332L1581,340L1592,324L1639,332L1673,316L1690,324L1705,296L1746,282L1777,252L1792,270L1815,258L1842,265L1846,287L1870,307L1972,304L1995,294L1974,291L1966,271L2004,254L2009,235L2041,245L2054,259L2045,272L2060,277L2077,257L2070,224L2079,214L2075,229L2084,230L2094,217L2077,192L2056,204L2043,194L2027,200L2029,210L2018,206L2021,222L1992,226L1980,218L1978,231L1972,210L1956,214L1926,192L1937,181L1925,165L1963,137L1959,118L1984,83L2053,70L2042,58L2046,41L2052,50L2084,51L2095,96L2110,79L2105,60L2113,49L2113,58L2131,64L2137,95L2166,90L2177,106L2155,126L2174,141L2168,167L2214,186L2230,166L2199,151L2199,138L2226,116L2236,144L2276,153L2277,164L2261,160L2260,179L2293,215L2390,170L2486,189L2505,204L2566,197L2670,238L2748,312L2796,322L2800,372L2826,408L2836,400L2847,414L2874,419L2864,440L2870,472L2888,495L2837,532L2825,570L2783,623L2752,724L2779,817L2745,853L2748,868L2796,852L2811,870L2844,854L2867,865L2904,852L2932,872L2983,876L3023,904L3053,893L3049,906L3066,927L3051,958L3056,989L3103,1012L3134,1008L3144,1023L3165,1023L3192,1049L3192,1064L3219,1066L3234,1088L3282,1075L3300,1057L3330,1056L3323,1024L3333,984L3377,995L3391,989L3385,961L3399,956L3412,916L3440,904L3473,929L3474,950L3522,970L3506,1030L3513,1069L3503,1106L3478,1138L3495,1175L3464,1199L3476,1226L3451,1254L3469,1307L3502,1300L3538,1328L3526,1409L3512,1423L3485,1401L3469,1410L3434,1398L3424,1413L3413,1403L3391,1406L3384,1384L3352,1380L3348,1361L3360,1340L3344,1313L3326,1334L3309,1324L3260,1349L3240,1344L3240,1375L3198,1423L3206,1443L3199,1490L3209,1507L3200,1532L3230,1555L3278,1545L3297,1568L3294,1590L3268,1602L3270,1621L3255,1631L3252,1652L3311,1733L3288,1765L3244,1770L3231,1782L3209,1769L3222,1748L3217,1728L3171,1708L3173,1677L3157,1666L3169,1635L3144,1622L3138,1605L3113,1620L3099,1604L3000,1658L2969,1641L2958,1653L2954,1706L2924,1696L2892,1716L2817,1692L2783,1632L2756,1620L2757,1584L2750,1570L2757,1515L2744,1499L2753,1498L2754,1472L2732,1484L2715,1519L2688,1500L2677,1473L2615,1489L2613,1527L2589,1545L2591,1560L2616,1580L2614,1632L2630,1645L2633,1676L2597,1745L2596,1781L2575,1787L2547,1853L2530,1853L2500,1893L2463,1913L2477,1947L2468,1973L2426,1986L2416,2004L2432,2052L2402,2078L2421,2089L2426,2125L2458,2132L2471,2156L2481,2154L2455,2185L2440,2241L2426,2247L2409,2243L2411,2229L2390,2232L2379,2220L2345,2235L2370,2194L2328,2123L2328,2092L2308,2091L2279,2061L2244,2060L2276,1996L2296,1979L2293,1963L2257,1935L2240,1944L2222,1936L2208,1913L2186,1941L2134,1913L2107,1915L2092,1892L2100,1878L2077,1868L2044,1809L1996,1794L1976,1776L1984,1759L1962,1721L1991,1681L1986,1622L1994,1612L1983,1582L1989,1558L1974,1537L1913,1551L1882,1580L1868,1580L1854,1600L1875,1610L1873,1634L1835,1649L1835,1669L1805,1682L1786,1718L1738,1719L1699,1759L1697,1770L1740,1803L1761,1852L1749,1874L1754,1891L1723,1910L1718,1931L1661,1943L1651,1979L1662,2007L1644,2021L1644,2042L1626,2060L1564,2060L1540,2085L1536,2146L1496,2138L1480,2149L1440,2122L1430,2141L1419,2142L1410,2115L1388,2105L1375,2084L1316,2090L1308,2073L1286,2072L1281,2105L1247,2099L1225,2116L1228,2129L1204,2133L1159,2172L1127,2151L1111,2157L1088,2144L1059,2181L1027,2181L1007,2214L979,2191L938,2213L894,2142L889,2107L867,2091L878,2080L868,2059L849,2051L812,1985L776,2008L761,1999L777,1974L770,1950L784,1918L705,1904L700,1874L717,1854L710,1828L750,1772L758,1744L708,1700L686,1662L713,1635L725,1581L619,1549L494,1546L421,1590L351,1603L288,1650L261,1703L283,1715L274,1742L291,1771L306,1771L318,1757L318,1766L330,1766L317,1801L261,1827L234,1849L232,1867L194,1892L129,1880L116,1898L84,1886L55,1904L85,1845L62,1828L69,1809L116,1782L126,1791L139,1775L158,1774L169,1784L184,1773L170,1732L224,1642L169,1594L143,1585Z","rows":"M2050,61L2086,61M1959,121L2156,121M1937,181L2204,181M2217,181L2269,181M2370,181L2451,181M2009,241L2027,241M2071,241L2674,241M1310,301L1325,301M1341,301L1383,301M1483,301L1551,301M1701,301L1862,301M1978,301L2736,301M1269,361L2799,361M864,421L1005,421M1213,421L2875,421M825,481L2878,481M780,541L856,541M903,541L2832,541M879,601L2799,601M829,661L2772,661M778,721L2752,721M740,781L2773,781M673,841L2763,841M637,901L2293,901L2371,866L2397,864L2423,874L2475,901L3018,901M3028,901L3053,901M543,961L2277,961L2380,921L2406,924L2484,961L2509,961L2535,954L2587,948L2690,953L2716,961L3053,961M3386,954L3410,954L3434,961L3507,961M434,1021L1970,1021L1996,1013L2022,1011L2074,1015L2100,1021L2231,1021L2257,1013L2309,1006L2361,1008L2439,999L2491,999L2569,985L2595,986L2673,1004L2725,1021L3090,1021L3142,1006M3327,1000L3380,1010L3432,1014L3459,1021L3511,1021M456,1081L1907,1081L1959,1060L2010,1029L2036,1027L2062,1039L2114,1071L2140,1081L2192,1061L2269,1002L2295,993L2321,999L2373,1034L2399,1034L2425,1028L2451,1030L2477,1039L2528,1046L2580,1060L2684,1072L2710,1081L3098,1081L3124,1068L3150,1050L3202,1001L3228,999M3245,1009L3271,1029L3403,1081L3509,1081M438,1141L1869,1141L1947,1103L1999,1068L2025,1058L2051,1066L2103,1115L2129,1127L2155,1119L2181,1100L2208,1070L2260,994L2286,988L2364,1041L2416,1090L2442,1109L2494,1129L2546,1134L2572,1141L3066,1141L3144,1123L3196,1100L3222,1098L3300,1128L3352,1141L3483,1141M436,1201L1819,1201L1845,1195L1872,1184L1898,1165L1950,1112L1976,1098L2002,1098L2028,1104L2054,1121L2106,1174L2133,1185L2159,1177L2211,1141L2237,1128L2263,1124L2315,1141L2368,1149L2420,1179L2472,1201L3020,1201L3072,1188L3124,1169L3151,1168L3255,1201L3359,1201L3386,1194L3464,1185M363,1261L1636,1261L1714,1244L1740,1242L1792,1250L1818,1250L1844,1239L1870,1213L1922,1147L1948,1128L1974,1127L2000,1146L2052,1210L2078,1235L2104,1247L2130,1245L2208,1220L2234,1219L2286,1242L2312,1250L2390,1254L2416,1261L2962,1261L3066,1235L3118,1206L3144,1200L3170,1209L3248,1261L3404,1261L3430,1252L3456,1248M279,1321L1610,1321L1662,1287L1714,1218L1741,1202L1767,1217L1793,1251L1819,1276L1845,1270L1871,1225L1897,1167L1923,1133L1949,1140L2028,1264L2054,1291L2080,1305L2106,1310L2158,1309L2236,1302L2263,1296L2315,1268L2341,1267L2367,1277L2419,1304L2471,1321L2889,1321L2915,1315L2993,1309L3045,1284L3072,1277L3098,1282L3150,1300L3228,1321L3332,1321M3346,1321L3528,1321M210,1381L1515,1381L1567,1360L1619,1322L1671,1266L1723,1182L1749,1173L1776,1208L1802,1259L1828,1297L1854,1315L1880,1294L1906,1247L1932,1218L1958,1232L2010,1324L2036,1352L2063,1360L2089,1356L2193,1355L2245,1349L2271,1338L2297,1322L2323,1315L2349,1325L2402,1357L2428,1365L2454,1370L2532,1374L2558,1381L2845,1381L2923,1362L3002,1367L3054,1356L3080,1357L3106,1363L3158,1381L3236,1381M3375,1381L3529,1381M214,1441L1359,1441L1411,1426L1463,1403L1515,1397L1541,1390L1567,1365L1645,1251L1671,1238L1697,1231L1749,1231L1775,1257L1801,1318L1827,1368L1853,1401L1879,1414L1905,1404L1931,1389L1957,1380L1983,1381L2009,1394L2035,1412L2061,1424L2165,1423L2217,1427L2295,1420L2347,1426L2373,1420L2425,1394L2451,1390L2503,1402L2555,1425L2581,1432L2607,1431L2685,1419L2842,1433L2868,1429L2920,1405L2946,1401L3024,1428L3076,1441L3206,1441M175,1501L1315,1501L1367,1480L1393,1457L1445,1378L1471,1348L1497,1344L1523,1358L1549,1363L1574,1344L1600,1291L1730,1291L1756,1331L1782,1384L1808,1427L1834,1459L1860,1472L1911,1470L1963,1459L1989,1457L2015,1465L2093,1501L2326,1501L2352,1489L2378,1471L2430,1428L2456,1424L2482,1435L2534,1473L2560,1484L2611,1481M2691,1476L2725,1482M2744,1486L2769,1490L2821,1487L2872,1490L2898,1488L2949,1478L3027,1486L3104,1478L3206,1495M158,1561L469,1561M657,1561L1150,1561L1202,1547L1254,1520L1280,1513L1332,1521L1358,1511L1410,1481L1462,1436L1488,1425L1514,1429L1539,1424L1591,1369L1617,1363L1643,1375L1669,1409L1695,1457L1721,1492L1773,1530L1799,1535L1825,1524L1851,1502L1877,1486L1903,1490M1989,1517L2015,1519L2094,1561L2120,1561L2146,1554L2199,1550L2225,1553L2251,1561L2356,1561L2434,1533L2460,1531L2487,1535L2539,1549L2591,1543M2751,1554L2857,1552L2910,1555L2937,1552L2963,1545L2990,1531L3017,1511L3096,1437L3123,1434L3150,1458L3203,1525L3230,1541L3283,1548M201,1621L327,1621M711,1621L970,1621L995,1613L1073,1605L1125,1587L1150,1584L1176,1587L1202,1575L1254,1516L1280,1516L1331,1566L1357,1575L1383,1571L1435,1578L1460,1570L1512,1530L1538,1520L1590,1516L1615,1528L1667,1580L1693,1600L1719,1611L1745,1615L1770,1612L1848,1581L1874,1577M1987,1587L2013,1587L2092,1621L2615,1621M2757,1611L2810,1611L2864,1604L2943,1583L2970,1570L3049,1498L3076,1487M3143,1488L3219,1589L3245,1608L3270,1615M197,1681L272,1681M696,1681L929,1681L1007,1632L1032,1625L1084,1641L1136,1630L1162,1636L1187,1647L1213,1646L1239,1632L1265,1627L1343,1666L1368,1670L1420,1669L1498,1651L1524,1652L1627,1672L1653,1673L1730,1657L1808,1663M1991,1681L2630,1681M2807,1666L2833,1651L2910,1587L2936,1580L2961,1592M3173,1656L3250,1681L3275,1681M173,1741L275,1741M757,1741L888,1741L940,1726L992,1702L1018,1695L1044,1699L1096,1724L1174,1733L1200,1741L1591,1741L1643,1724L1695,1697L1721,1695M1974,1741L2602,1741M3220,1741L3306,1741M92,1801L317,1801M724,1801L749,1801L801,1791L879,1790L904,1783L956,1775L1008,1782L1059,1801L1318,1801L1343,1793L1421,1788L1473,1793L1498,1801L1524,1801L1576,1786L1679,1745L1705,1740L1731,1752M2021,1801L2574,1801M74,1861L234,1861M712,1861L790,1824L816,1822L868,1843L894,1846L921,1843L947,1845L1025,1861L1286,1861L1312,1852L1339,1838L1391,1789L1417,1778L1443,1789L1469,1808L1495,1808L1521,1797L1574,1805L1600,1792L1626,1772L1652,1774L1704,1825L1730,1843L1756,1853M2075,1861L2528,1861M782,1873L808,1873L860,1903L912,1921L1017,1921L1095,1897L1121,1893L1200,1898L1252,1905L1278,1895L1331,1860L1357,1827L1383,1782L1409,1757L1435,1775L1461,1810L1487,1805L1513,1774L1540,1771L1592,1838L1618,1837L1644,1826L1670,1836L1722,1893M2141,1921L2199,1921M2212,1921L2466,1921M767,1960L793,1958L898,1963L976,1981L1002,1981L1054,1960L1106,1921L1132,1910L1184,1912L1236,1929L1262,1918L1315,1845L1341,1816L1367,1805L1393,1809L1419,1833L1445,1874L1471,1892L1497,1854L1523,1804L1549,1789L1575,1822L1601,1878L1627,1918L1653,1932M2295,1981L2437,1981M847,1964L873,1940L898,1942L950,2004L975,2025L1001,2023L1053,1976L1078,1959L1104,1954L1130,1943L1156,1919L1181,1903L1233,1909L1259,1895L1284,1867L1310,1844L1336,1840L1362,1861L1413,1939L1439,1969L1465,1965L1516,1868L1542,1844L1568,1859L1619,1955L1645,1997M2249,2041L2428,2041M875,1981L902,1976L928,2008L955,2052L981,2077L1008,2060L1061,1955L1087,1928L1113,1945L1140,1970L1166,1960L1193,1929L1219,1919L1246,1937M1262,1955L1283,1972M1386,1978L1437,1953L1489,1891L1514,1891L1540,1911M2331,2101L2423,2101M909,2100L965,2136L993,2135L1021,2108L1049,2074L1077,2051M1137,2073L1168,2094M2352,2161L2478,2161M2347,2221L2372,2221M2379,2221L2442,2221","gl":{"aletsch":{"c":[1645,1495],"km":23.5,"lo":1605,"hi":4120,"l":["M1661,1603.8L1662.5,1604.5L1665.9,1603.8L1671.3,1601.5L1676.5,1598.3L1679,1594.5L1680.2,1589.9L1682.5,1585.2L1693.7,1573.6L1697.6,1562L1698.2,1552.7L1697.4,1543.4L1693.9,1531.7L1686.9,1520.1L1681.1,1514.6L1673,1503.8L1671.8,1501.5L1671.8,1498.5L1674.1,1494.8L1681,1494.5L1685.8,1492.8L1690.4,1493.4L1693.6,1492.2L1693.9,1489.9L1690.3,1482.9L1690.5,1478.3L1690,1475.9L1687.1,1471.3L1687.8,1464.3L1685.7,1457.3L1678.8,1446L1672.3,1438.7L1669.5,1437.4L1660.2,1434.9L1653.2,1431.2L1646.2,1430L1643.9,1430L1639.3,1431.2L1632.3,1436.3L1627.6,1438.2L1620.6,1445.7L1618.3,1447.3L1613.7,1448L1611.3,1449L1609.8,1450.4L1606.7,1455.3L1604.3,1459.7L1606.4,1464.3L1609,1473.6L1606.7,1484.7L1604.4,1486.7L1597.4,1490.6L1588.1,1491.8L1583.1,1494.5L1581.1,1496.9L1580.2,1499.2L1580.3,1503.8L1581.4,1508.5L1585.8,1518.2L1601.5,1527.1L1604.4,1532.2L1606.7,1534.1L1613.7,1535.4L1623.7,1534.1L1627.6,1529.4L1632.3,1525.5L1639.3,1525L1643.9,1522.7L1646.2,1522.5L1655.5,1524.6L1657.9,1523L1657.9,1521.6L1650.9,1519.8L1649.9,1517.8L1651.1,1515.5L1652.6,1513.1L1655.5,1510.7L1657.9,1510.2L1660.2,1510.8L1662.4,1513.1L1663.1,1517.8L1669.3,1522.4L1678.5,1536.4L1683.4,1552.7L1684,1559.6L1683.1,1564.3L1681.1,1566.5L1677.2,1568.9L1675.8,1571.3L1671.8,1582.9L1671.4,1592.2L1670.5,1594.5ZM1630,1500.1L1627.3,1496.9L1626.4,1494.5L1626.5,1492.2L1627.6,1490.1L1632.3,1488.2L1634.6,1485.6L1636.9,1485.2L1643.9,1487.5L1646.6,1489.9L1647.5,1492.2L1647.1,1494.5L1646.2,1495.5L1643.9,1497L1634.6,1500.4L1632.3,1500.9Z","M1675.9,1589.9L1676.5,1590.9L1677.8,1587.5L1681.3,1582.9L1690.4,1574.2L1692.3,1571.3L1695.1,1563.2L1695.8,1555L1694.7,1543.4L1691.2,1531.7L1685.7,1522.4L1678.8,1515.5L1675.8,1510.8L1671.7,1506.2L1669,1501.5L1667.6,1496.9L1664.8,1493.5L1663.4,1489.9L1663.6,1487.6L1664.8,1485.2L1671.8,1479.3L1674.5,1473.6L1681.5,1469L1682.8,1466.6L1682.2,1464.3L1678.8,1458.8L1674.1,1459.4L1671.8,1450.4L1671.9,1443.4L1670.7,1441.1L1667.2,1439.2L1656.2,1436.4L1650.9,1433.3L1643.9,1432.6L1640.1,1434.1L1638.8,1436.4L1641.6,1438L1644.2,1441.1L1647.8,1457.3L1653.2,1459.7L1655.5,1461.6L1661.1,1471.3L1662.2,1475.9L1661.5,1478.3L1660.2,1479.7L1657.9,1481L1653.2,1480.9L1636.9,1471L1635.6,1469L1635,1464.3L1636.9,1448L1636.5,1445.7L1634.6,1443.4L1630,1442.6L1627.6,1442.9L1625.3,1444.2L1620.7,1449.3L1613.7,1451.5L1612.5,1452.7L1612,1455L1612.6,1457.3L1616.4,1462L1614.7,1464.3L1610.8,1466.6L1610.6,1469L1611.3,1470.4L1613.7,1472.2L1616,1472.7L1625.3,1472.4L1628.2,1473.6L1634.6,1478L1640.5,1482.9L1646.2,1486.1L1648.6,1488.2L1650.2,1492.2L1650.1,1494.5L1648.6,1497L1634.6,1503.2L1632.3,1503.6L1630,1503.1L1627.6,1501.4L1623.2,1494.5L1621.8,1487.6L1618.1,1480.6L1616,1478L1613.7,1477.1L1611.3,1478.5L1610.3,1482.9L1610.8,1485.2L1615.7,1489.9L1615.3,1492.2L1613.7,1493.2L1606.7,1493.8L1606.7,1496.9L1608.3,1499.2L1613.7,1504L1618.3,1507.2L1621.7,1508.5L1623.2,1510.8L1621.7,1513.1L1618.3,1514.7L1616,1514.7L1611.3,1513.5L1606.7,1514.1L1604.9,1513.1L1599.7,1506.7L1595.4,1503.8L1595,1501.5L1596.6,1496.9L1595.7,1494.5L1592.8,1493.7L1588.1,1494.2L1585.8,1495.3L1584,1496.9L1582.8,1499.2L1583,1503.8L1584.8,1510.8L1588.1,1516.8L1602,1524.3L1606.7,1530.8L1609,1532.1L1611.3,1532.4L1614.1,1531.7L1619.9,1524.8L1627.6,1519.2L1632.3,1518L1636.9,1519.2L1641.6,1512.4L1643.9,1511.9L1648.6,1512.3L1655.5,1507.9L1660.2,1508.1L1662.5,1509.4L1664,1510.8L1666.3,1515.5L1670.7,1520.1L1679.9,1534.1L1686.2,1555L1685.7,1564.3L1684.5,1566.6L1678.8,1571.4L1674.4,1582.9L1674.2,1585.2Z","M1690.1,1564.3L1690.4,1565.5L1691.4,1562L1692.4,1555L1691.7,1543.4L1690.4,1538.1L1688.1,1532L1683.8,1524.8L1676.6,1517.8L1671.8,1510.7L1669.5,1509.1L1668.3,1510.8L1668.9,1513.1L1673.5,1517.8L1682,1531.7L1684,1536.4L1685.8,1544.3L1689.2,1552.7ZM1607.7,1527.1L1609,1528.5L1611.3,1529L1613.7,1527.5L1619.9,1520.1L1618.3,1518.5L1616,1517.9L1606.7,1517.8L1604.4,1517.1L1599.3,1510.8L1592.8,1505.8L1591.5,1503.8L1591.7,1499.2L1590.4,1497.1L1588.1,1497.5L1586.3,1499.2L1585.8,1501.5L1586.5,1506.2L1588.9,1513.1L1592.8,1516.5L1604.4,1522.3ZM1626.9,1513.1L1627.6,1514.5L1630,1514.9L1634.6,1514.4L1639.3,1509.9L1641.6,1508.9L1648.6,1508.3L1653.2,1505.7L1655.5,1505.1L1660.2,1505.4L1667.3,1508.5L1667.4,1506.2L1665.1,1499.2L1662.5,1494.8L1661.2,1492.2L1660.2,1485L1655.5,1484.3L1651.5,1485.2L1653,1494.5L1650.9,1498.5L1648.6,1500.2L1636.9,1505.4L1627.6,1506.9ZM1666,1475.9L1667.2,1477.6L1677.4,1466.6L1675.4,1464.3L1671.8,1463.1L1669.5,1459.9L1668.5,1450.4L1669,1445.7L1668.4,1443.4L1664.7,1441.1L1655.5,1439.5L1648.6,1436.4L1647.3,1438.7L1649.8,1452.7L1651.1,1455L1658,1459.7ZM1621.8,1469L1630,1470.4L1632,1469L1632.2,1459.7L1633.8,1450.4L1633.5,1448L1632.3,1446.6L1630,1445.9L1627.6,1446.3L1620.7,1452.9L1617.5,1455L1620,1462L1618.9,1466.6L1620.7,1468.7Z","M1667.2,1469L1669.4,1466.6L1665.6,1462L1665.5,1445.7L1662.5,1443.4L1655.5,1442.7L1652.6,1443.4L1651.7,1445.7L1652.2,1450.4L1653.3,1452.7L1659.9,1457.3L1662.1,1459.7Z"]},"corbassiere":{"c":[1087,2098],"km":9.5,"lo":2311,"hi":4311,"l":["M1085.5,2126.6L1087.7,2127.4L1090.7,2127.2L1091.7,2126.5L1093.6,2122.6L1094.6,2121.4L1095.6,2121L1099.5,2120.8L1100.5,2120.1L1100.1,2115.8L1100.5,2114.5L1100.7,2111.9L1101,2110.9L1102.5,2108.8L1104.5,2104.7L1104.9,2103L1105.2,2100.1L1104.8,2099.1L1102.3,2097.1L1102.2,2096.1L1102.5,2095.1L1102.5,2093.2L1102.7,2092.2L1104.8,2089.2L1105,2088.2L1104.1,2087.3L1102.6,2086.3L1102,2085.3L1100.9,2081.4L1100.6,2076.4L1099.9,2073.5L1095.8,2066.6L1092.7,2062.7L1090.4,2060.7L1088.6,2057.8L1086.8,2055.7L1084.7,2052.8L1083.8,2051.8L1082.8,2051.8L1081.9,2052.8L1081.8,2053.8L1083,2058.7L1083.7,2063.7L1084.6,2066.6L1089.1,2073.5L1091.4,2079.4L1091.2,2081.4L1090.3,2083.3L1089.7,2085.8L1088.7,2087.2L1087.7,2087.9L1086.2,2087.3L1084.8,2087.7L1083.8,2088.6L1082.8,2090.4L1081.8,2091.2L1080.8,2090.8L1078.9,2089.1L1076.5,2086.3L1074.9,2084.9L1073,2084.1L1071,2084.3L1070.2,2085.3L1070.5,2086.3L1071.8,2088.2L1072.1,2089.2L1071.4,2092.2L1071.4,2093.2L1071.7,2094.2L1073.3,2096.1L1073.3,2097.1L1072.3,2100.1L1071,2100.3L1070,2099.9L1068.1,2097.5L1067.1,2097.1L1066.1,2097.4L1065.4,2098.1L1064.5,2100.1L1065.4,2106L1065.8,2106.9L1066.8,2107.9L1066.7,2109.9L1067.2,2111.9L1069.2,2115.8L1071.1,2117.8L1073,2120.9L1073.7,2121.7L1075.9,2123.1L1077.9,2125.6L1078.9,2125.5L1079.9,2124.7L1080.8,2124.4L1081.8,2124.4L1082.8,2124.7Z","M1087,2125.6L1088.7,2126.1L1090.4,2125.6L1091.2,2124.7L1093.2,2120.7L1095.6,2119.1L1097.7,2118.8L1096.6,2118.7L1095.6,2118.1L1095,2116.8L1095.2,2115.8L1098.8,2113.8L1099.5,2110.5L1101.3,2107.9L1103.3,2104L1103.7,2102L1103.4,2100.1L1102.5,2099.2L1100.5,2099L1096.6,2100L1095.6,2099.5L1095.4,2099.1L1095.6,2098.1L1096.6,2096.9L1097.6,2096.2L1100.1,2095.1L1102.4,2089.2L1102.3,2088.2L1101,2086.3L1100.3,2084.3L1099.6,2081.4L1099.1,2075.5L1098.5,2073.5L1093.6,2065.8L1091.7,2063.5L1088.7,2060.8L1087.7,2058.9L1086.8,2057.8L1084.8,2056.2L1084.5,2056.8L1084.4,2058.7L1085,2063.7L1086.1,2066.6L1088.2,2069.6L1090.7,2073.8L1092.5,2078.4L1092.9,2080.4L1091.5,2085.3L1090.1,2088.2L1089.5,2090.2L1087.6,2093.2L1086.8,2095.3L1085.8,2096.4L1084.8,2096.7L1079.8,2096.1L1079.1,2095.1L1079.5,2093.2L1079,2091.2L1075.9,2087.9L1074,2086.5L1073.3,2087.3L1073.7,2089.2L1073.1,2092.2L1073.3,2093.2L1075.6,2096.1L1075.8,2097.1L1074.7,2099.1L1074.1,2101L1073,2101.9L1071,2101.9L1069.1,2101L1067.1,2099.4L1066.2,2100.1L1066,2101L1067.1,2104.5L1068.9,2106.9L1069.1,2107.9L1068.5,2110.9L1068.8,2111.9L1070.4,2114.8L1072.9,2117.8L1074.8,2120.7L1077.9,2122.9L1078.9,2123L1079.9,2122.7L1080.8,2122L1081.8,2120.7L1082.8,2120.2L1083.8,2120.2L1084.8,2120.8L1085.3,2121.7L1086.2,2124.7ZM1087.7,2115.2L1084.8,2113.6L1082.8,2111.9L1081.8,2111.6L1079.9,2111.7L1079.1,2110.9L1079,2109.9L1079.5,2108.9L1080.8,2107.9L1082.8,2107.3L1083.8,2107.4L1084.8,2107.8L1086.8,2109.4L1087.7,2109.6L1089.6,2108.9L1091,2107.9L1092.7,2106.1L1093.6,2105.6L1095,2106L1095.7,2106.9L1095.6,2107.9L1092.7,2111.4L1089.7,2113.6L1088.7,2115Z","M1087.6,2123.7L1088.7,2124.4L1089.9,2123.7L1091.7,2120.1L1092.8,2118.8L1093.1,2117.8L1093.2,2115.8L1093.7,2114.8L1094.6,2113.9L1096.9,2112.8L1097.6,2111.9L1097.6,2109.3L1095.6,2110.4L1093.6,2112.8L1091.7,2114.3L1089.7,2116.6L1088.7,2117L1087.7,2117.1L1086.8,2116.7L1081.8,2113.4L1079.9,2113.4L1078.9,2113.1L1077.7,2111.9L1077.4,2109.9L1078.3,2107.9L1080.8,2106.3L1083.8,2105.9L1084.8,2106.2L1086.8,2107.6L1087.7,2107.9L1088.7,2107.7L1089.7,2107.1L1091.7,2104.9L1092.7,2104.2L1093.6,2103.9L1094.6,2104L1096.3,2105L1097.1,2106L1097.7,2107.9L1098.6,2108.4L1099.5,2107.5L1102,2103L1102.2,2102L1101.8,2101L1100.5,2100.6L1096.6,2101.7L1095.6,2101.7L1094.5,2101L1093.8,2100.1L1093.6,2099.1L1093.8,2098.1L1095.3,2096.1L1096.6,2095L1098.6,2093.9L1099.1,2093.2L1100.3,2090.2L1100.3,2088.2L1099,2085.3L1098.2,2081.4L1097.8,2076.4L1096.9,2073.5L1093.6,2068.2L1090.7,2064.5L1087.7,2062.4L1086.8,2062.3L1086.7,2063.7L1087.3,2065.6L1091.7,2072.5L1094.3,2079.4L1094.2,2081.4L1093.4,2083.3L1093,2085.3L1090.7,2091.2L1088.9,2094.2L1088.1,2096.1L1086.8,2097.5L1084.8,2098.2L1081.8,2097.8L1077.9,2097.9L1076.8,2099.1L1074.9,2102.5L1073,2103.4L1070,2103.6L1069.5,2104L1070.7,2107.9L1070.3,2110.9L1070.6,2111.9L1072,2114.4L1075.9,2119.5L1077.9,2120.9L1078.9,2121L1081.8,2118.8L1082.8,2118.6L1084.8,2118.9L1085.8,2119.5L1086.5,2120.7Z","M1077.9,2118.8L1078.9,2118.7L1081.6,2116.8L1081.7,2115.8L1077.9,2114.4L1076.3,2112.8L1075.8,2110.9L1076.4,2107.9L1078.2,2106L1081.8,2104.5L1084.8,2104.5L1087.7,2105.9L1088.7,2105.7L1089.7,2104.9L1092.3,2102L1092,2099.1L1092.4,2097.1L1094.6,2094.6L1097.6,2092.3L1098.2,2091.2L1098.7,2089.2L1097.7,2086.3L1096.6,2083.3L1095.6,2083.2L1091.9,2092.2L1089.4,2097.1L1088.6,2098.1L1085.8,2099.6L1084.8,2099.8L1081.8,2099.4L1078.9,2099.7L1077.9,2100.5L1076.6,2103L1075.9,2103.8L1073,2105.2L1072.2,2106L1072.1,2110.9L1072.5,2111.9L1076.7,2117.8Z"]},"rhone":{"c":[1935,1359],"km":9.7,"lo":2209,"hi":3621,"l":["M1925.6,1407L1927,1407.4L1928.1,1406.9L1929,1406L1930.3,1403.9L1930.8,1401.8L1930.8,1399.7L1930.4,1398.6L1927.9,1394.4L1927.2,1392.3L1927.2,1388.1L1928.2,1384.9L1930,1382.8L1931.4,1379.6L1934.3,1377.5L1936.5,1375.4L1937.6,1374.8L1938.6,1374.7L1940.8,1376.1L1943.2,1375.4L1944,1374.4L1943.8,1372.3L1944.5,1371.2L1947.1,1368.9L1950.2,1368.6L1951.7,1363.8L1951.3,1362.3L1949.2,1360.3L1948.4,1358.5L1948.6,1357.5L1950.6,1354.3L1950.2,1349.1L1951.9,1341.7L1951.8,1338.5L1952.4,1334.3L1952.2,1332.2L1949.2,1327.6L1947.1,1327L1940.8,1326.7L1937.6,1326.3L1936.5,1326.8L1935,1330.1L1932.9,1332.2L1931.3,1335.3L1928.3,1337.5L1926.7,1340.6L1924.4,1342.7L1922.8,1345.9L1920.9,1348L1918.9,1349.1L1918,1350.1L1918.1,1351.2L1918.6,1352.2L1920.9,1355.4L1922.7,1358.5L1926.3,1360.7L1926.9,1363.8L1929.9,1364.9L1930.3,1365.9L1930,1368L1929.5,1369.1L1928.1,1370.5L1926,1371.2L1922.8,1371L1921.8,1371.3L1920.4,1372.3L1919.7,1373.3L1918.6,1376.5L1917.5,1378.6L1916.8,1381.8L1916.8,1384.9L1918.4,1389.1L1919.2,1393.3L1919.7,1394.5L1923.5,1398.6L1924,1399.7L1924.8,1402.8L1924.8,1406Z","M1923.1,1394.4L1923.9,1395L1924.8,1394.4L1924.6,1389.1L1925.2,1386L1926.1,1383.8L1928.1,1380.9L1929.2,1378.4L1936.5,1372.3L1939.7,1371L1941.5,1369.1L1943.9,1367.3L1948.1,1365L1948.5,1363.8L1946.3,1360.7L1945.8,1358.5L1946,1357L1947.3,1354.3L1947.3,1351.2L1946.4,1348L1946.7,1347L1948.3,1344.8L1949.4,1341.7L1949.2,1338.5L1949.8,1335.3L1949.6,1333.2L1948.1,1330.8L1947.1,1329.8L1942.8,1329.1L1939.7,1329.1L1938.6,1329.4L1934.7,1334.3L1933.4,1337.2L1930,1339.6L1928.4,1342.7L1927,1343.9L1925.2,1347L1921.7,1351.2L1921.8,1352.3L1924.4,1356.4L1924.9,1357L1928.4,1358.5L1930.1,1360.7L1932.3,1362.4L1933,1364.9L1932.6,1368L1931,1371.2L1929.9,1372.3L1928.1,1373.3L1922.8,1373.8L1922,1374.4L1921.5,1375.4L1920.7,1378.4L1919.6,1380.7L1919.1,1382.8L1919.3,1384.9L1920.8,1388.1L1922.3,1393.3Z","M1935.7,1368L1936.5,1368.8L1937.6,1368.6L1943.8,1363.8L1944.1,1362.8L1943.2,1359.6L1943.2,1357.5L1944.2,1354.3L1944.5,1352.2L1943.7,1349.1L1943.7,1347L1944.1,1345.9L1946.3,1342.7L1946.8,1340.6L1946.5,1337.5L1946.9,1334.3L1946,1332.8L1945,1332.1L1942.8,1331.7L1940.8,1331.9L1939.7,1332.6L1937.3,1335.3L1935.5,1338.8L1932.2,1341.7L1931,1343.8L1929.1,1345.9L1925.3,1351.2L1925.3,1352.2L1926.5,1354.3L1930.2,1356.6L1934.4,1360.7L1935,1361.7L1935.6,1363.8Z","M1939.5,1362.8L1940.3,1361.7L1940.3,1357.5L1941.4,1353.3L1941.5,1352.2L1940.8,1349.1L1940.8,1347L1941.5,1344.8L1943.5,1341.7L1943.7,1340.6L1943.5,1336.4L1942.8,1335.2L1941.8,1335.2L1940.8,1335.9L1939,1338.5L1937.6,1340.8L1934.5,1343.8L1931.2,1348L1929.2,1351.2L1929.3,1352.2L1932.3,1354.6L1936.4,1358.5L1937.9,1360.7L1938.6,1362.4Z"]},"findel":{"c":[1536,2064],"km":7.5,"lo":2554,"hi":3914,"l":["M1540.2,2084.7L1541.8,2085L1547.5,2082.5L1550.8,2081.4L1551.6,2080.8L1552.3,2079.7L1552.7,2078.1L1554.1,2076.5L1554.9,2074.8L1555.7,2073.8L1557.6,2072.3L1558.2,2071.5L1559,2069.5L1561.5,2066.6L1563.6,2060L1563.6,2059.2L1562.6,2056.7L1561.9,2053.4L1561.5,2052.9L1560.8,2052.6L1556.6,2051.8L1554.9,2051L1555.2,2050.2L1559.2,2048.5L1559.2,2047.7L1558.4,2044.4L1557.4,2043.9L1555.7,2044.2L1550.9,2046.9L1550.2,2047.7L1550,2048.6L1550.5,2049.3L1553.3,2051L1551.6,2052L1547.5,2052.9L1542.6,2052.5L1537.7,2051.4L1532.7,2051.5L1527.8,2050.2L1524.5,2048.7L1522.9,2047.5L1518,2045.2L1516.3,2044.7L1513,2044.7L1507.2,2045.1L1504,2045L1501.5,2044.5L1500.8,2045.2L1501.4,2046L1504.8,2047.7L1508.1,2047.9L1514.6,2049.5L1516.3,2050.8L1517.2,2051.8L1517.6,2052.6L1517.3,2053.4L1515.5,2053.8L1515.1,2054.2L1515,2055.1L1515.3,2056.7L1517.2,2059.2L1517,2060L1515.5,2063.2L1513,2065L1512.2,2064.6L1511.4,2063.9L1511,2063.3L1510.8,2061.7L1510.5,2061.1L1509.7,2060.7L1509,2061.7L1509,2063.3L1509.6,2064.9L1509.8,2066.6L1509.5,2070.7L1509.6,2071.5L1510.5,2072.1L1513.8,2072.5L1517.9,2072.5L1522,2073.2L1523.7,2073.7L1527.8,2076L1531.9,2079.4L1536.8,2082.1Z","M1540.3,2081.4L1540.9,2081.7L1542.6,2081.6L1548.1,2078.9L1548.2,2078.1L1547.8,2076.4L1548.3,2074.8L1549.3,2074L1551.6,2073.6L1552.4,2073.2L1555,2070.7L1557.2,2066.6L1558.8,2064.9L1559.3,2064.1L1560.3,2060.8L1560.3,2059.2L1559,2055.6L1558.2,2055.2L1554.9,2054.6L1554.1,2054.5L1547.5,2055.7L1541.8,2055.1L1537.7,2054.2L1534.4,2054.3L1531.9,2054.1L1527.8,2053.1L1523.7,2051.4L1521.2,2050L1520.4,2050L1520.2,2050.2L1520.4,2051L1521.2,2053.4L1520.8,2055.9L1521.3,2056.7L1523,2058.4L1526.2,2064.3L1526.3,2065.8L1524.5,2069.8L1524.6,2070.7L1525.6,2071.5L1529.4,2073.8L1533.5,2077.2L1538.2,2079.7Z","M1541.5,2078.1L1542.6,2078.2L1544.2,2077.3L1544.6,2076.4L1545.2,2074L1546.7,2072L1548.3,2071L1550.8,2070.2L1552.2,2069.1L1554.6,2064.9L1556.5,2062.5L1557.1,2060L1556.5,2058.6L1554.9,2057.8L1553.3,2057.8L1547.5,2058.7L1540.1,2057.9L1537.7,2057.3L1531.9,2057.2L1527.8,2056.4L1527,2056.3L1526,2056.7L1526.4,2058.4L1528.7,2062.5L1529.3,2064.1L1529.4,2065.8L1528.6,2069.1L1529,2069.9L1531.5,2071.5L1535.4,2074.8Z","M1539.3,2073.2L1540.9,2073.7L1541.8,2073.2L1543.4,2070.7L1545,2069.1L1546.7,2068.1L1549.2,2067.1L1549.8,2066.6L1551.6,2063.3L1551.8,2062.5L1551.6,2062.1L1550.8,2061.8L1546.7,2062L1543.1,2061.7L1536.8,2060.6L1533,2060.8L1532.3,2061.7L1532.7,2064.9L1532.6,2067.4L1532.9,2068.2L1536.8,2071.7Z"]},"otemma":{"c":[1216,2105],"km":6.9,"lo":2464,"hi":3785,"l":["M1189.3,2150.5L1190.7,2150.3L1193.9,2147.8L1196.6,2142.9L1197.4,2140.7L1202.2,2133.1L1201.9,2129.8L1201.1,2128.8L1200.5,2128.6L1199.4,2128.8L1197.8,2129.8L1197.2,2130.9L1197.5,2133.1L1196.4,2137.5L1195,2138.2L1193.9,2138.1L1192.1,2136.4L1190.7,2135.7L1188.5,2135.9L1188,2136.4L1186,2140.7L1185.9,2141.8L1186.7,2144L1186.4,2146.2L1186.6,2147.2L1188.5,2150ZM1205.1,2132L1208,2132.3L1211.1,2130.9L1212.5,2129.8L1214.6,2127.1L1215.7,2127L1216.7,2127.7L1217.8,2127.9L1220,2127.8L1222.2,2129.8L1223.3,2130.1L1225.4,2130L1226.5,2128.9L1226.5,2127.2L1224.3,2123.4L1221.1,2121.1L1220.3,2120.1L1219.3,2116.8L1218.5,2115.7L1216.7,2114.2L1214.6,2113.1L1214.1,2112.5L1214.2,2111.4L1214.8,2110.3L1216.7,2108.1L1217.8,2107.9L1218.3,2108.1L1220,2109.7L1222.2,2110.6L1224.3,2112.2L1226.5,2112.9L1227.8,2112.5L1229.8,2109.2L1232,2108.9L1234.1,2107.7L1236.3,2107.2L1238.3,2106L1238.6,2104.9L1238.3,2103.8L1237.4,2102.4L1235.2,2100.8L1231.5,2099.4L1231.4,2098.3L1232.4,2096.2L1232.4,2095.1L1231.8,2094L1230.9,2093.3L1229.8,2093.1L1228.7,2093.2L1225.7,2095.1L1224.8,2096.2L1224.8,2098.3L1226.4,2100.5L1225.4,2101.6L1223.3,2101.9L1222.2,2101.6L1221.2,2100.5L1221.2,2098.3L1223.6,2095.1L1224.6,2092.9L1227.6,2089.1L1229.8,2088.2L1230,2087.5L1229.6,2083.2L1228.7,2081.5L1226.5,2079.5L1224.3,2077.7L1223.3,2077.4L1220,2079.8L1217.8,2080.9L1216.7,2081.3L1216,2081L1217.8,2076.6L1218.7,2075.5L1220.7,2074.5L1221.9,2073.4L1222,2072.3L1220.8,2071.2L1216.7,2070.1L1213.5,2068.6L1213.2,2069L1213.7,2071.2L1213.7,2072.3L1212.1,2073.4L1211.3,2074.4L1211.2,2075.5L1212.4,2082.8L1215,2088.6L1214.8,2090.8L1213.8,2092.9L1212.8,2097.3L1209.1,2102.5L1205.1,2107L1202.6,2111.2L1199.4,2112.9L1196.1,2117L1192.8,2119.9L1189.6,2121.9L1186.7,2125.5L1186.3,2126.6L1187.4,2127.1L1190.7,2127L1198.3,2123.9L1202.6,2121L1203.7,2120.8L1205.8,2121.2L1203.2,2124.4L1203.5,2125.5L1206.1,2127.7L1206.3,2128.8L1205.9,2130.1L1205.2,2130.9Z","M1189,2148.3L1189.6,2148.8L1190.7,2148.9L1192.8,2147.5L1193.8,2146.2L1195.7,2141.8L1195.7,2140.7L1195,2140L1192.3,2138.5L1190.7,2137L1189.6,2137.1L1187.3,2140.7L1187.2,2141.8L1188,2144L1187.7,2146.2L1188,2147.2ZM1207.8,2129.8L1208,2130.4L1209.1,2130.5L1210.2,2130.2L1211.3,2129.6L1212.7,2127.7L1213,2126.6L1212.8,2125.5L1210.7,2123.3L1209.1,2122.5L1208,2122.6L1206.4,2123.3L1205.4,2124.4L1205.7,2125.5L1207.2,2126.6L1207.8,2127.7ZM1222.6,2127.7L1223.3,2128.5L1224.3,2128.7L1224.9,2127.7L1223.5,2124.4L1219.6,2121.2L1218.5,2117.9L1217,2115.7L1215.7,2115L1214.6,2114.8L1212.4,2115L1212.1,2115.7L1214.3,2123.3L1217.8,2126.1L1221.1,2126.5ZM1189.4,2125.5L1190.7,2125.7L1191.4,2125.5L1197,2123.3L1201.5,2120.1L1204.8,2118.9L1208,2116.5L1211.3,2115.5L1212.3,2114.7L1212.4,2112.5L1213.5,2110.3L1215.6,2107L1216.7,2106.5L1218.9,2106.4L1220,2106.7L1221.1,2108.4L1222.1,2109.2L1225.4,2111.4L1226.5,2111.6L1227.6,2110.7L1228.7,2107.8L1229.8,2107.2L1232,2107.2L1234.1,2106.2L1236.3,2105.8L1237.1,2104.9L1237,2103.8L1236.3,2102.9L1234.1,2101.7L1232,2101L1230.9,2101L1227.6,2102.3L1224.3,2103L1222.2,2102.8L1221.1,2102.3L1220,2100.8L1219.9,2099.4L1220,2098.3L1221.1,2096.2L1224.3,2091L1226.5,2088L1228.2,2086.4L1228.6,2085.3L1228.5,2083.2L1227.9,2082.1L1225.4,2079.9L1224.3,2079.2L1223.3,2079L1222.2,2079.5L1217.4,2083.2L1215.8,2085.3L1215.7,2086.4L1216.1,2088.6L1215.9,2090.8L1215,2092.9L1213.8,2097.3L1212.6,2099.4L1209.3,2103.8L1206.4,2107L1203.7,2111.5L1202.6,2112.4L1200.2,2113.6L1197.2,2117.3L1195,2119.4L1193.9,2120.4L1190.7,2122.4L1189.3,2124.4Z","M1190.2,2147.2L1190.7,2147.4L1191.8,2146.9L1192.4,2146.2L1193.8,2142.9L1194.1,2141.8L1192.8,2140.6L1190.7,2139.3L1189.6,2139.5L1188.7,2140.7L1188.6,2141.8L1189.2,2144L1189.2,2146.2L1189.6,2146.8ZM1195.4,2121.2L1196.1,2122L1197.2,2121.5L1200.5,2119.2L1204.8,2117.5L1207,2115.8L1209.4,2114.7L1210.5,2113.6L1214.6,2106.2L1215.7,2105.5L1218.9,2104.8L1220,2104.2L1220.3,2103.8L1219,2101.6L1218.8,2100.5L1219.1,2097.3L1222.3,2091.8L1227.1,2085.3L1227.5,2084.2L1227.2,2083.2L1225.4,2081.3L1224.3,2080.6L1223.3,2080.4L1220.6,2082.1L1218.1,2084.2L1217.4,2085.3L1217.2,2086.4L1217,2090.8L1215,2097.3L1213.9,2099.4L1210.7,2103.8L1207,2108L1204.3,2112.5L1200.5,2114.9L1198.3,2118ZM1224.4,2109.2L1225.4,2109.8L1226.5,2109.4L1227.6,2106.7L1228.7,2105.8L1232,2105.4L1234.1,2103.9L1234.3,2103.8L1233.1,2102.7L1232,2102.3L1230.9,2102.4L1228.7,2103.4L1222.2,2104.5L1221.3,2104.9L1222.9,2108.1Z","M1205.6,2113.6L1205.9,2114.2L1207,2114L1208,2113.7L1209.1,2112.9L1213.5,2105.1L1214.6,2104.4L1216.7,2103.7L1217.6,2102.7L1216.9,2098.3L1216.7,2098L1215.7,2099.2L1211.9,2104.9L1208,2108.7ZM1217.5,2095.1L1217.8,2095.7L1218.9,2094.7L1220.6,2091.8L1223.9,2087.5L1225.8,2084.2L1225.4,2083L1224.3,2082.2L1223.3,2082L1221.1,2083.2L1218.9,2085.3L1218.5,2086.4L1218.4,2090.8L1217.4,2094Z"]}}};
+const mapCH=document.getElementById('mapCH'), mapForm=document.getElementById('mapForm'), mapTxt=document.getElementById('mapTxt');
+// Municipality with the largest part of the glacier (2026); all five lie in the canton of Valais.
+const PLACE={aletsch:'Fieschertal',corbassiere:'Val de Bagnes',rhone:'Obergoms',findel:'Zermatt',otemma:'Val de Bagnes'};
+const mapEls={};
+function buildMap(){
+  mapCH.setAttribute('viewBox','40 30 3520 2230');
+  el('path',{class:'land',d:MAP.ch},mapCH); el('path',{class:'rows',d:MAP.rows},mapCH);
+  for(const k of GL_KEYS){
+    const m=MAP.gl[k], g=el('g',{class:'gm',tabindex:0,role:'button','aria-label':GLACIERS[k].name},mapCH);
+    el('title',{},g).textContent=GLACIERS[k].name;
+    const shape=el('g',{class:'gs',style:k==='aletsch'?'--up:1.5':''},g);
+    m.l.forEach((d,i)=>{if(d)el('path',{class:'p'+i,d},shape);});
+    el('circle',{class:'hit',cx:m.c[0],cy:m.c[1],r:k==='aletsch'?150:70},g);
+    const go=()=>{if(gl!==k){chooseGl(k);g.focus({preventScroll:true});}};
+    g.addEventListener('click',go);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+    mapEls[k]=g;
+  }
+}
+function boxOf(keys){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const k of keys)for(const q of MAP.gl[k].l[0].match(/[0-9.]+,[0-9.]+/g)){const [x,y]=q.split(',').map(Number);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+  const p=Math.max(x1-x0,y1-y0)*0.03;
+  return [x0-p,y0-p,x1-x0+2*p,y1-y0+2*p].map(v=>v.toFixed(1)).join(' ');
+}
+function setMap(v){
+  if(!mapEls.rhone)buildMap();
+  const keys=v==='all'?GL_KEYS:[v];
+  for(const k of GL_KEYS){const on=keys.includes(k);mapEls[k].classList.toggle('on',on);mapEls[k].setAttribute('aria-pressed',String(on));}
+  mapForm.replaceChildren();
+  // one glacier fills the box; all five stand next to each other, at the same scale
+  let cx=0,cy=0,tall=0,wide=0;
+  for(const k of v==='all'?['aletsch','rhone','corbassiere','findel','otemma']:keys){
+    const [x,y,w,h]=boxOf([k]).split(' ').map(Number);
+    if(k!=='aletsch'&&cy&&cy+h>240){cx+=wide+8;cy=0;wide=0;}
+    const g=el('g',{transform:`translate(${cx-x},${cy-y})`},mapForm);
+    MAP.gl[k].l.forEach((d,i)=>{if(d)el('path',{class:'p'+i,d},el('g',{},g));});
+    cy+=h+8; wide=Math.max(wide,w); tall=Math.max(tall,cy-8);
+  }
+  mapForm.setAttribute('viewBox',`0 0 ${cx+wide} ${tall}`);
+  const m=MAP.gl[v];
+  mapTxt.innerHTML=m?`<b>${GLACIERS[v].short}</b><span class="pl">${PLACE[v]}<br>Canton of Valais</span>${m.km} km long<br>${f0.format(m.lo)}–${f0.format(m.hi)} m`:'<b>All five</b><span class="pl">Canton of Valais</span>at the same scale';
+  drawLead(v);
+}
+
+var leadLine=null;
+// The line from the chosen glacier to its name: down to the lower edge of the map, across, and down to the name.
+
+function drawLead(v){
+  if(leadLine)leadLine.remove(); leadLine=null;
+  const m=MAP.gl[v], b=mapTxt.querySelector('b'), M=mapCH.getScreenCTM();
+  if(!m||!b||!M||!mapCH.clientWidth)return;                              // "All glaciers" or no map on screen
+  const r=b.getBoundingClientRect(), I=M.inverse(), a=new DOMPoint(r.left+8,r.top-3).matrixTransform(I), z=new DOMPoint(r.right-8,0).matrixTransform(I);
+  const [x,y]=m.c, mid=Math.min(2235,a.y-30), ex=Math.max(a.x,Math.min(z.x,x));        // straight down if the name lies below
+  leadLine=el('g',{}); mapCH.insertBefore(leadLine,mapCH.querySelector('.gm'));   // above the map, below the glaciers
+  el('path',{class:'lead draw',pathLength:1,d:`M${x},${y}V${mid}H${ex.toFixed(1)}V${a.y.toFixed(1)}`},leadLine);
+}
+document.fonts.ready.then(()=>drawLead(gl));
+
 // ---------- Start ----------
+setMap(gl); setMarks(orderOpts); setMarks(glOpts);
+foldMarks(glWrap,closeGl); foldMarks(orderWrap,closeOrder); foldMarks(yrWrap,closeYr);
 setLayout('year',true);
 onScroll();
 cam=free?fitAll():introCam(progress());applyCam();
