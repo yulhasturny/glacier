@@ -129,6 +129,12 @@ body.single .lm:not(.gone){cursor:pointer}
 .lm .fl{fill:none;stroke:var(--field-line);stroke-width:1;vector-effect:non-scaling-stroke}
 .lm .water{fill:var(--water);stroke:none}
 .lm .rock-l{fill:var(--rock-l)} .lm .rock-r{fill:var(--rock-r)}
+/* light and shade on the Matterhorn, as flat pieces */
+.lm .rock-lm{fill:color-mix(in srgb,var(--rock-l) 55%,var(--rock-r))} .lm .rock-rm{fill:color-mix(in srgb,var(--rock-r) 65%,var(--rock-l))}
+.lm .mt-hi{fill:color-mix(in srgb,var(--rock-hi) 70%,var(--snow))} .lm .mt-mid{fill:color-mix(in srgb,var(--rock-l) 70%,var(--rock-hi))}
+.lm .mt-dk{fill:color-mix(in srgb,var(--rock-r) 70%,var(--rock-lo))}
+.lm .mt-snow{fill:var(--snow)} .lm .mt-snow-sh{fill:color-mix(in srgb,var(--snow) 72%,var(--rock-r))} .lm .mt-snow,.lm .mt-snow-sh{stroke-opacity:.45}
+.lm .mt-crest{fill:color-mix(in srgb,var(--rock-hi) 55%,var(--rock-l))} .lm .mt-fold{fill:color-mix(in srgb,var(--rock-r) 55%,var(--rock-l))}
 .lm .mt{stroke-width:.6} .lm .ridge{fill:none;stroke:var(--lm-edge);stroke-width:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-opacity:.7}
 .lm .snow{fill:var(--snow);stroke:none}
 .lm .jet{fill:var(--jet);stroke:var(--lm-edge);stroke-width:.5}
@@ -977,22 +983,81 @@ LM.bridge=landmark({cls:'bridge',name:'Chapel Bridge, Lucerne',w:204,dp:54,
     : `The edge of the cube would be ${pct(e/204)} of the length of the Chapel Bridge in Lucerne (204 m).`});
 LM.matter=landmark({cls:'matter',name:'Matterhorn',w:1800,dp:1800,
   draw:g=>{
-    // Only the last 1’218 m, from the Hörnli hut (3’260 m) to the summit (4’478 m), in a simplified shape.
-    // Flat like the other landmarks: a light and a dark face and a snow cap,
-    // but with bent ridges (the shoulder on the front Hörnli ridge, a slightly crooked summit).
-    const TOP=[1000,760,1218];
-    const RL=[TOP,[905,845,1168],[800,950,1015],[610,1140,800],[365,1415,470],[130,1670,155],[0,1800,0]];        // left skyline
-    const RF=[TOP,[1105,895,1112],[1225,1030,1005],[1345,1170,940],[1500,1390,620],[1690,1640,235],[1800,1800,0]]; // Hörnli ridge (front)
-    const RR=[TOP,[1100,650,1125],[1205,560,1010],[1320,440,845],[1470,300,540],[1660,120,190],[1800,0,0]];       // right skyline
-    const Q=q=>P(...q);
-    const mid=(a,b,t,dz)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t-dz];
-    el('polygon',{class:'rock-l',points:pts([...RL].reverse().concat(RF.slice(1)).map(Q))},g);
-    el('polygon',{class:'rock-r',points:pts([...RF].reverse().concat(RR.slice(1)).map(Q))},g);
-    // snow caps with a jagged lower edge
-    el('polygon',{class:'snow',points:pts([TOP,RL[1],RL[2],mid(RL[2],RF[2],.3,90),mid(RL[2],RF[2],.6,10),mid(RL[2],RF[2],.8,70),RF[2],RF[1]].map(Q))},g);
-    el('polygon',{class:'snow',points:pts([TOP,RF[1],RF[2],mid(RF[2],RR[2],.25,60),mid(RF[2],RR[2],.55,0),mid(RF[2],RR[2],.8,80),RR[2],RR[1]].map(Q))},g);
+    // Only the last 1’218 m, from the Hörnli hut (3’260 m) to the summit (4’478 m), about 2.4 km wide at that height.
+    // The outline is traced from a photo taken from Zermatt, in metres: [across the view (left −, right +), height above the hut].
+    // Left skyline (Furggen ridge) short and very steep under the bent summit, Hörnli ridge in the middle,
+    // right skyline (Zmutt ridge) long, with the shoulder and the "nose".
+    const F=[[0,1218],[-78,1138],[-100,1112],[-84,1090],[-123,1033],[-277,741],[-462,587],[-708,309],[-847,0]];   // the head bulges out and hangs over a little
+    const H=[[0,1218],[62,1172],[80,1060],[99,941],[154,818],[230,760],[308,648],[345,590],[360,520],[430,465],[462,371],[505,300],[520,205],[580,140],[616,0]];   // with its steps and the shoulder
+    const Z=[[62,1203],[246,1018],[370,879],[524,694],[678,494],[862,371],[1170,232],[1540,0]];
+    // Set up like the sides of a cube, so it stands in the same view as everything else:
+    // the Hörnli ridge is the front edge, the east face runs back to the left (along x), the north face back
+    // to the right (along y). Both lean back (LEAN metres per metre of height) as they rise.
+    const LEAN=0.75, X0=600, Y0=900;
+    const xh=z=>{if(z>=H[0][1])return H[0][0];for(let i=0;i<H.length-1;i++){const [a,za]=H[i],[b,zb]=H[i+1];if(z<=za&&z>=zb)return a+(b-a)*(za-z)/(za-zb);}return H[H.length-1][0];};
+    const ridge=z=>{const h=1218-z,X=xh(z);return [X0+LEAN*h+X/(2*C),Y0+LEAN*h-X/(2*C)];};
+    // the ridge bulges out towards the viewer in the middle; the walls follow it near the ridge and not at their far edges
+    const OUT=z=>150*Math.sin(z/1218*Math.PI), near=d=>Math.max(0,1-d/380);
+    // the foot is not a straight line: along the ground it steps out towards the viewer and back again
+    // ([across the view, metres out]); just above the ground the walls follow it
+    const FOOT_E=[[-847,0],[-790,25],[-700,95],[-655,80],[-560,-15],[-505,5],[-420,140],[-380,120],[-300,30],[-150,-25],[-90,10],[0,60],[40,55],[130,160],[175,150],[300,35],[370,50],[470,-10],[560,40],[616,0]];
+    const FOOT_N=[[616,0],[660,30],[760,140],[800,130],[905,20],[1000,-20],[1080,40],[1110,35],[1230,170],[1280,150],[1390,30],[1470,45],[1540,0]];   // uneven gaps and spurs of different size, like scree and rock spurs
+    const wob=(L,X)=>{for(let i=0;i<L.length-1;i++){const [a,oa]=L[i],[b,ob]=L[i+1];if(X>=a&&X<=b)return oa+(ob-oa)*(X-a)/(b-a);}return 0;};
+    const low=z=>Math.max(0,1-z/220);
+    const east=([X,z])=>{const r=ridge(z),d=xh(z)-X,o=OUT(z)*near(d),w=wob(FOOT_E,X)*low(z);return P(r[0]-d/C+o,r[1]+o+w,z);};
+    const north=([X,z])=>{const r=ridge(z),d=X-xh(z),o=OUT(z)*near(d),w=wob(FOOT_N,X)*low(z);return P(r[0]+o+w,r[1]-d/C+o,z);};
+    const footE=(a,b)=>FOOT_E.filter(([X])=>X>a&&X<b).map(([X])=>[X,0]), footN=(a,b)=>FOOT_N.filter(([X])=>X>a&&X<b).map(([X])=>[X,0]);
+    const front=([X,z])=>{const r=ridge(z),o=OUT(z);return P(r[0]+o,r[1]+o,z);};
+    const E=(cls,q)=>el('polygon',{class:cls,points:pts(q.map(east))},g);
+    const N=(cls,q)=>el('polygon',{class:cls,points:pts(q.map(north))},g);
+    // the two walls: the east face in the light (left), the north face in the shade (right)
+    el('polygon',{class:'rock-l',points:pts([...F.map(east),...footE(-847,616).map(east),...H.slice().reverse().map(front)])},g);
+    el('polygon',{class:'rock-r',points:pts([...Z.map(north),...footN(616,1540).reverse().map(north),...H.slice().reverse().map(front)])},g);
+    // Light and shade as flat pieces, as in the photos and the 3D model.
+    // Helpers: the left and right skyline at a height, a fixed random sequence (same picture every time),
+    // and keeping points inside their wall.
+    const at=(L,z)=>{if(z>=L[0][1])return L[0][0];for(let i=0;i<L.length-1;i++){const [a,za]=L[i],[b,zb]=L[i+1];if(z<=za&&z>=zb)return a+(b-a)*(za-z)/(za-zb);}return L[L.length-1][0];};
+    let seed=11; const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    const inE=([X,z])=>[Math.min(xh(z)-14,Math.max(at(F,z)+14,X)),z];
+    const inN=([X,z])=>[Math.max(xh(z)+14,Math.min(at(Z,z)-14,X)),z];
+    // a rib or gully: pointed at both ends, uneven edges, running up the wall towards the summit
+    const spindle=(Xf,z0,z1,wm,n=7)=>{const L=[],R=[];
+      for(let i=1;i<n;i++){const t=i/n,z=z0+(z1-z0)*t,x=Xf+(0-Xf)*(z/1218),w=wm*Math.pow(Math.sin(Math.PI*t),.8)*(0.65+rnd()*0.7)/2;
+        L.push([x-w*(0.6+rnd()*0.8),z]);R.push([x+w*(0.6+rnd()*0.8),z]);}
+      const x0=Xf+(0-Xf)*(z0/1218),x1=Xf+(0-Xf)*(z1/1218);
+      return [[x0,z0],...L,[x1,z1],...R.reverse()];};
+    // a snow ledge on the north face: falls gently away from the ridge, the lower edge frayed with snow streaks
+    const ledge=(X0,z0,len,fall,th,n=8)=>{const top=[],bot=[];
+      for(let i=0;i<=n;i++){const X=X0+len*i/n,z=z0-fall*(X-X0)+(rnd()-.5)*th*.5;top.push([X,z]);
+        const k=Math.sin(Math.PI*i/n),d=th*k*(i%2?0.7+rnd()*0.4:1.3+rnd()*1.1);bot.push([X+(rnd()-.5)*20,z-d]);}
+      return [...top,...bot.reverse()];};
+    // East face (left): mostly snow, with rock ribs that run up towards the summit, bare rock at the foot and on the head.
+    E('mt-snow',[[-20,1100],[-95,1010],[-180,880],[-230,760],[-330,690],[-420,610],[-520,520],[-610,400],[-660,300],[-720,180],[-780,40],
+      [-650,90],[-520,60],[-380,130],[-220,90],[-80,150],[60,100],[200,170],[330,110],[470,140],
+      [440,200],[400,280],[380,340],[320,450],[260,560],[220,640],[150,720],[90,800],[40,900],[15,1000],[25,1080]].map(inE));
+    E('rock-lm',[[-708,309],[-847,0],...footE(-847,-500),[-500,0],[-430,160],[-520,300],[-600,380]]);
+    [[-640,10,470,120,'rock-lm'],[-520,90,700,80,'mt-mid'],[-400,40,820,95,'rock-lm'],[-280,150,560,60,'mt-mid'],
+     [-300,560,990,50,'rock-lm'],[-160,20,480,90,'rock-lm'],[-80,380,900,45,'mt-mid'],[40,30,560,85,'rock-lm'],
+     [200,60,380,60,'mt-mid'],[-150,860,1090,30,'rock-lm']].forEach(([Xf,z0,z1,w,cls])=>E(cls,spindle(Xf,z0,z1,w).map(inE)));
+    E('mt-mid',[[-90,1000],[-123,1033],[-277,741],[-300,700],[-250,700],[-200,780],[-130,900]]);
+    // The Hörnli ridge comes towards the viewer: narrow pieces on both sides of it give it a crest,
+    // and the walls next to it fold a little (light on the east side, a mid tone on the north side).
+    const along=(w,lo,hi)=>H.filter(([X,z])=>z>=lo&&z<=hi).map(([X,z])=>[X+w(z),z]);
+    const wE=z=>-(30+70*Math.sin(z/1218*Math.PI)), wN=z=>40+90*Math.sin(z/1218*Math.PI);
+    E('mt-crest',[...H,...along(wE,0,1172).reverse()]);
+    N('mt-fold',[...H,...along(wN,0,1172).reverse()]);
+    // North face (right): deep shade under the summit head and in the gullies, frayed snow ledges, a small glacier at its foot
+    N('mt-dk',[[62,1203],[246,1018],[260,960],[140,900],[99,941],[62,1172]]);
+    [[700,200,700,110,'mt-dk'],[1000,30,520,130,'rock-rm'],[1300,0,300,120,'mt-dk'],[850,420,800,70,'rock-rm']]
+      .forEach(([Xf,z0,z1,w,cls])=>N(cls,spindle(Xf,z0,z1,w).map(([X,z])=>[X+62*(z/1218),z]).map(inN)));
+    N('mt-hi',[[862,371],[1170,232],[1540,0],...footN(1080,1540).reverse(),[1080,0],[860,150],[760,300]]);
+    [[150,1000,130,.45,12],[240,850,230,.42,18],[350,680,300,.38,16],[440,505,400,.26,18],[540,320,520,.2,16]]
+      .forEach(([X0,z0,len,f,th])=>N('mt-snow-sh',ledge(X0,z0,len,f,th).map(inN)));
+    N('mt-snow-sh',[[700,0],...footN(700,1060),[1060,0],[1010,60],[960,45],[900,105],[840,80],[790,110],[740,50]]);
+    // the summit head stays dark rock, hanging over a little to the left
+    E('rock-lm',[[0,1218],[-78,1138],[-100,1112],[-84,1090],[-55,1072],[10,1090],[62,1172]]);
   },
-  sign:[['Matterhorn',40,48,'y'],['last 1’218 m to the summit',30,86]],signAt:[1000,760,1260],shadows:[[200,200,1400,1400,500]],
+  sign:[['Matterhorn',40,48,'y'],['last 1’218 m to the summit',30,86]],signAt:[600,900,1260],shadows:[],
   cmp:e=>`The cube would reach ${pct(e/1218)} of the way up the last 1’218 m of the Matterhorn, from the Hörnli hut (3’260 m) to the summit (4’478 m).`});
 LM.hb=landmark({cls:'hb',name:'Zurich HB main hall',w:131,dp:43,
   draw:g=>{
