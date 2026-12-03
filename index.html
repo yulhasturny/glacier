@@ -229,8 +229,9 @@ body.free #controls :is(li,button){pointer-events:auto}
 .selectwrap{display:block;position:relative;margin-bottom:var(--rh)}
 #order,#glBtn,#yrBtn{display:none}
 #about,#skip{position:fixed;left:calc(var(--px) + 16px)}
-#about{bottom:calc(14px + var(--rh))}
-#skip{bottom:14px;pointer-events:auto}
+/* the lowest whole band of the stake that still fits: so the marks sit in the middle of a band, like the rows above */
+#skip{top:round(down,calc(100vh - 14px - var(--rh)),var(--rh));pointer-events:auto}
+#about{top:calc(round(down,calc(100vh - 14px - var(--rh)),var(--rh)) - var(--rh))}
 .pill:disabled{opacity:.35;cursor:default}
 #back,#nav,#controls #yrLabel,#yrWrap,#yrNav{display:none}
 body.single.timeline #nav,body.single.pick #nav{display:block;margin-top:var(--rh)}
@@ -434,14 +435,14 @@ body.single .block:is(.sel,.gone) .sign,body.single .signw:is(.sel,.gone) .sign{
 #gcell.on .ct~.ct{transition-delay:1.8s}
 @media (prefers-reduced-motion:reduce){#gcell,#gcell.on *{transition:none!important}}
 /* the hint stands above the legend, at the right edge */
-#tip{left:auto;right:24px;top:18px;transform:none;font-size:20px;line-height:26px;letter-spacing:-.015em;color:var(--muted)}
+#tip{left:auto;right:24px;top:18px;transform:none;font-size:20px;line-height:26px;letter-spacing:-.025em;color:var(--ink);font-family:var(--sans);font-weight:600}
 #legend{top:56px}
 body:has(#info.open) #tip{display:none}
 @media (max-width:1060px){#tip{font-size:17px}#legend{font-size:14px}}
 /* more air in the button "Compare with another landmark" */
 #info .cmp .pill{padding:8px 18px;margin-top:14px;font-size:14px;line-height:20px;letter-spacing:.015em;word-spacing:.08em}
 /* a fine line leads from the chosen glacier to its name */
-#mapCH .lead{fill:none;stroke:var(--ice-edge);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
+#mapCH .lead{fill:none;stroke:var(--accent);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
 #mapCH .lead.draw{stroke-dasharray:1;animation:lead .7s ease-out both}
 @keyframes lead{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){#mapCH .lead.draw{animation:none}}
@@ -578,7 +579,7 @@ function computeData(key){
 }
 computeData(gl);
 const glName=()=>GLACIERS[gl].name;
-const spanText=(sep='–')=>SERIES.map(r=>r[0].year===r[r.length-1].year?`${r[0].year}`:`${r[0].year}${sep}${r[r.length-1].year}`).join(' and ');
+const spanText=(sep='–',and=' and ')=>SERIES.map(r=>r[0].year===r[r.length-1].year?`${r[0].year}`:`${r[0].year}${sep}${r[r.length-1].year}`).join(and);
 const gapTexts=(sep='–')=>SERIES.slice(1).map((r,i)=>{const a=SERIES[i][SERIES[i].length-1].year+1,b=r[0].year-1;return a===b?`${a}`:`${a}${sep}${b}`;});
 
 // ---------- Helpers ----------
@@ -592,6 +593,8 @@ const VIEWS={
     return {ax:[Math.cos(t),Math.sin(t)*Math.sin(f)],ay:[-Math.sin(t),Math.cos(t)*Math.sin(f)],az:[0,-Math.cos(f)]};})()
 };
 let PJ=VIEWS.iso, view='iso';
+// Timeline: signs of small cubes are shrunk so they fit before the next cube. tlK = how much of that applies (0 in the corner view, 1 in the timeline).
+let tlK=0;
 const P = (x,y,z=0) => [x*PJ.ax[0]+y*PJ.ay[0]+z*PJ.az[0], x*PJ.ax[1]+y*PJ.ay[1]+z*PJ.az[1]];
 const NS = 'http://www.w3.org/2000/svg';
 function el(tag,attrs={},parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
@@ -709,8 +712,8 @@ function drawBlock(it){
   // the edge lengths along the bottom edges, so they stay clear of the rounded, sinking top while a cube melts
   n.t1.setAttribute('transform',`matrix(${mL()},${o[0]},${o[1]})`);
   n.t2.setAttribute('transform',`matrix(${mR()},${o[0]},${o[1]})`);
-  const sq=P(e*0.1,e*0.3,e+12+shh);
-  n.sign.setAttribute('transform',`matrix(${mL()},${sq[0]},${sq[1]})`);
+  const k=lerp(1,it.ss||1,tlK), sq=P(e*0.1,e*0.3,e+12+shh*k);
+  n.sign.setAttribute('transform',`matrix(${mL()},${sq[0]},${sq[1]})`+(k<1?` scale(${k.toFixed(3)})`:''));
   n.shadow.setAttribute('points',pts(shadowPts(e,e,e)));
   if(n.rank)n.rank.setAttribute('transform',`matrix(${mG()},${P(0,e+75)})`);
   const dim=n.dim, sign=n.sign;
@@ -1154,7 +1157,7 @@ function layoutYear(){
   // one block per year in rows, all measured years in one group
   const cols=D.length>60?12:7,pos=new Map();
   D.forEach((d,i)=>pos.set(d,{x:(i%cols)*S,y:Math.floor(i/cols)*S}));
-  const labels=[{x:30,y:0,z:rowTop(D.slice(0,3)),text:spanText(' – ')}];
+  const labels=[{x:30,y:0,z:rowTop(D.slice(0,3)),text:spanText('–',', ')}];
   return {pos,labels};
 }
 // Decades: one summed block each, 3 per row; the year blocks fly into their decade block and disappear
@@ -1236,9 +1239,19 @@ function targets(name){
     tg.set(l,{x:rx,y:ry}); rx+=Math.max(l.w,l.sw)+70;
   }
   tg.set(LM.matter,{x:S*1.6,y:-1800-S*0.9});
+  if(name==='timeline')fitSigns([...L.pos.keys()].map(d=>byYear[d.year]),tg);
   return {tg,labels:L.labels,order:[...L.pos.keys()].map(d=>byYear[d.year])};
 }
 
+// Timeline: each sign gets only as wide as there is room until the sign of the next cube (but not smaller than 45 %).
+function fitSigns(list,tg){
+  const s=list.slice().sort((a,c)=>tg.get(a).x-tg.get(c).x), gap=12;
+  s.forEach((b,i)=>{
+    const n=s[i+1], x0=tg.get(b).x+b.e*0.1;
+    const ss=n?Math.max(0.45,Math.min(1,(tg.get(n).x+n.e*0.1-x0-gap)/SW)):1;
+    if(b.ss!==ss){b.ss=ss;if(tlK)b.build();}
+  });
+}
 let gLabels=null;
 function drawLabels(labels,instant){
   if(gLabels){const old=gLabels;old.classList.add('out');setTimeout(()=>old.remove(),instant?0:650);}
@@ -1307,6 +1320,8 @@ function offScreen(b){
 function setOut(b,out){
   if(!!b.out===out)return;
   b.out=out; const v=out?'none':'';
+  // while the view turns, hidden blocks are not redrawn: redraw one before it shows again, so its old shape never flashes up
+  if(!out&&morph){b.build();place(b);}
   b.el.style.display=v; b.sh.style.display=v; if(b.sl)b.sl.style.display=v;
 }
 function cull(){
@@ -1316,8 +1331,9 @@ function cull(){
 function applyCam(){
   cull();
   world.setAttribute('transform',`translate(${W/2},${H/2}) scale(${cam.k}) translate(${-cam.x},${-cam.y})`);
+  const yMin=layout==='year'?6:9;      // in the "Year" overview the signs appear a little earlier when zooming in
   for(const b of blocks){
-    const dimOn=b.fs*cam.k>=7, signOn=!(30*b.sc*cam.k<5&&62*b.sc*cam.k<9);
+    const dimOn=b.fs*cam.k>=7, signOn=!(30*b.sc*cam.k<5&&62*b.sc*cam.k<yMin);
     if(b.dimOn!==dimOn){b.dimOn=dimOn;b.dim.style.display=dimOn?'':'none';}
     if(b.signOn!==signOn){b.signOn=signOn;b.sign.style.display=signOn?'':'none';}
   }
@@ -1614,7 +1630,7 @@ function morphTo(want,order){
   const step=now=>{
     if(!morph)return;
     const raw=clamp((now-t0)/dur), e=ease(raw);
-    PJ=mixView(from,to,e); drawGrid();
+    PJ=mixView(from,to,e); tlK=want==='front'?e:1-e; drawGrid();
     let busy=raw<1;
     for(const it of movers){
       const r=clamp((now-t0-it.delay)/dur); if(r<1)busy=true;
@@ -1640,7 +1656,7 @@ function finishMorph(){
   cam=free?viewCam():introCam(progress()); applyCam();
 }
 function setView(name){
-  view=name; PJ=VIEWS[name];
+  view=name; PJ=VIEWS[name]; tlK=name==='front'?1:0;
   drawGrid();
   for(const it of items){it.build();place(it);}
   lastOrder=''; sortDepth();
