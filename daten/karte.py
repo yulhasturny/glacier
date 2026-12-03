@@ -5,7 +5,7 @@ Quellen:
   doi:10.18750/inventory.sgi2016.r2020, Datei inventory_sgi2016_r2020.zip
 - Landesgrenze: swisstopo swissBOUNDARIES3D (GeoJSON von api3.geo.admin.ch, LV95)
 
-Die Linien der Schweiz heben sich dort, wo viel Gletscherfläche liegt (keine Höhendaten).
+Die Linien in der Schweiz sind gerade und waagrecht, alle 6 km (kein 3D-Effekt).
 Die Schichten in den Gletschern sind Abstände zum Rand (keine Höhenlinien, keine Eisdicke).
 
 Starten:  python3 -I daten/karte.py ORDNER_MIT_SGI LANDESGRENZE.json > karte.json
@@ -106,18 +106,12 @@ for k, i in IDS.items():
 ch = json.load(open(grenze))["feature"]["geometry"]["coordinates"]
 land = [p for poly in ch for p in poly if abs(area(p)) > 5e7]
 out["ch"] = [[(round(x/100), round(y/100)) for x, y in rdp(p[:len(p)//2+1], 700)[:-1]+rdp(p[len(p)//2:], 700)[:-1]] for p in land[:1]]
-blobs = []
-for g in G:
-    if not g: continue
-    r = max(g, key=lambda r: abs(area(r)))
-    blobs.append((sum(p[0] for p in r)/len(r), sum(p[1] for p in r)/len(r), -sum(map(area, g))/1e6))
-def ice(x, y): return sum(a*math.exp(-((x-u)**2+(y-v)**2)/(2*3200**2)) for u, v, a in blobs if abs(x-u) < 11000 and abs(y-v) < 11000)
 rows = []; y0 = min(p[1] for p in land[0]); y = max(p[1] for p in land[0])-2000
 while y > y0:
     xs = crossings(land, y)
     for a, b in zip(xs[::2], xs[1::2]):
         if b-a < 1500: continue
-        n = max(1, round((b-a)/2600)); rows.append([[round((a+(b-a)*i/n)/100), round((y+min(21000, 3000*ice(a+(b-a)*i/n, y)**.55 if ice(a+(b-a)*i/n, y) > .05 else 0))/100)] for i in range(n+1)])
+        rows.append([[round(a/100), round(y/100)], [round(b/100), round(y/100)]])
     y -= 6000
 # gerade Stücke brauchen keine Zwischenpunkte
 out["rows"] = [rdp(r, 2) for r in rows]
