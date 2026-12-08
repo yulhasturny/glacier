@@ -1,6 +1,6 @@
 # The Rhône Glacier in Blocks of Ice
 
-**Team:** Sofìa Otondo & Yulha Sturny
+**Team:** Sofía Montalbetti Otondo & Yulha Sturny
 
 ## Description
 
