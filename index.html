@@ -295,6 +295,8 @@ body.nolegend #legend,body:has(#info.open) #legend{display:none}
 
 footer{position:fixed;left:calc(var(--px) + 238px);right:150px;bottom:18px;font-size:12px;letter-spacing:-.04em;color:var(--muted);pointer-events:none}
 footer > *{pointer-events:auto}
+/* when the small map is shown, the data line stops before it instead of running underneath */
+body.free:not(.single):not(:has(#info.open)) footer{right:calc(330px * .62 + 18px)}
 footer a{color:inherit}
 body:has(#info.open) footer .long{display:none}
 
@@ -317,8 +319,8 @@ body:has(#info.open) footer .long{display:none}
 #info h3{font-size:18px;margin:1.4em 0 .3em;font-weight:600}
 #info .cmp{margin:1.4em 0}
 #info .cmp p{margin:0 0 .3em}
-#info .pill{display:inline-block;padding:0;font-size:17px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-#info .pill:hover{text-decoration-thickness:2px}
+:is(#info,#coach,.intro) .pill{display:inline-block;padding:0;font-size:17px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+:is(#info,#coach,.intro) .pill:hover{text-decoration-thickness:2px}
 /* the close button stays at the top; once the text scrolls, it passes under a strip of frosted glass */
 #infohead{position:sticky;top:-22px;height:0;margin:-22px -28px 22px;z-index:2}
 #infohead::before{content:"";position:absolute;left:0;right:0;top:0;height:62px;background:light-dark(rgba(241,248,250,.93),rgba(28,44,51,.93));border-bottom:1px solid var(--glass-line);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);opacity:0;transition:opacity .2s;pointer-events:none}
@@ -414,8 +416,8 @@ body.free:not(.single):not(:has(#info.open)) #map{opacity:1;visibility:visible;t
 #info h3::after{content:":"}
 #info .calc{font-size:11.5px;letter-spacing:-.02em}
 #info .sum{font-size:13px}
-#info .cmp .pill{height:auto;line-height:1.35;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:99px;padding:4px 12px;text-transform:uppercase;transition:background .2s,color .2s}
-#info .cmp .pill:hover{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));color:var(--ink)}
+:is(#info .cmp,#coach,.intro) .pill{height:auto;line-height:1.35;font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:99px;padding:4px 12px;text-transform:uppercase;transition:background .2s,color .2s}
+:is(#info .cmp,#coach,.intro) .pill:hover{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));color:var(--ink)}
 #close{margin:0;width:46px;height:26px;line-height:24px;font-size:17px;border:1px solid var(--ink);border-radius:99px}
 
 .intro{font-size:clamp(15px,1.35vw,20px);line-height:1.4;letter-spacing:-.02em;max-width:min(34ch,calc(100vw - 300px));padding:18px 24px 22px}
@@ -469,6 +471,35 @@ body.free:not(.single):not(:has(#info.open)) #map{opacity:1;visibility:visible;t
 /* the glacier names are longer ("Corbassière Glacier"), so that menu is wider */
 #glWrap .dd-list,#glWrap .dd-list li{width:252px}
 #glWrap .dd-list::before{width:228px}
+/* Single view: the stake measures like a real one on the glacier. Between the two ice surfaces (start and end of the
+   year) lies the ice that melted away; each band of the stake is 1 m. */
+#melt{position:fixed;left:var(--px);top:0;width:250px;height:100%;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s}
+body.single:not(.sandbox) #melt.on{opacity:1}
+#melt i{position:absolute;display:block;transition:top 1.3s cubic-bezier(.3,.6,.2,1),height 1.3s cubic-bezier(.3,.6,.2,1)}
+#melt .m-gone{left:0;width:16px;border-radius:3px;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ice-r1) 90%,transparent) 0 3px,transparent 3px 6px);outline:1.5px solid var(--ice-r1)}
+#melt.gain .m-gone{background:var(--ice-top);outline-color:var(--ice-edge)}
+#melt .m-was,#melt .m-now{left:-8px;width:52px;height:0;border-top:1.5px dashed var(--ice-edge)}
+#melt .m-now{border-top:2px solid var(--ink)}
+#melt span{position:absolute;left:calc(var(--tx) - var(--px) - 16px);font-size:clamp(13px,1.65vh,15px);letter-spacing:-.04em;color:var(--ink);white-space:nowrap;transform:translateY(-50%);
+  transition:top 1.3s cubic-bezier(.3,.6,.2,1);text-shadow:0 0 3px var(--bg),0 0 6px var(--bg)}
+#melt .m-was-t{color:color-mix(in srgb,var(--ink) 65%,transparent)}
+#melt .m-val b{display:block;font-size:30px;font-weight:400;letter-spacing:-.04em;line-height:1.05}
+#melt .m-val small{display:block;font-size:12px;letter-spacing:0;line-height:1.3;color:color-mix(in srgb,var(--ink) 75%,transparent);white-space:normal;width:150px}
+#melt .m-key{font-size:11px;letter-spacing:0;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 60%,transparent)}
+/* Single view: the stake becomes a ruler in the scale of the scene. Zero is the ground under the front corner of the block. */
+body.measure #pole{background-size:100% calc(2*var(--band,var(--rh)))}
+#ruler{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s;overflow:visible}
+body.measure #ruler.on{opacity:1}
+#ruler line{stroke:var(--ink);stroke-width:1.2}
+#ruler .tk{stroke:var(--ink);stroke-width:1.2}
+#ruler .lead{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 4;opacity:.55}
+#ruler .lm-lead{stroke:var(--ice-edge);stroke-width:1.5}
+@keyframes rulerIn{from{opacity:0}}
+#ruler text{animation:rulerIn .3s;transition:opacity .3s}
+#ruler text.out{opacity:0}
+#ruler text{font-family:var(--sans);font-size:10px;letter-spacing:0;fill:color-mix(in srgb,var(--ink) 50%,transparent);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+#ruler .big{font-size:clamp(13px,1.65vh,15px);letter-spacing:-.04em;font-weight:500}
+#ruler .lmt{fill:color-mix(in srgb,var(--ink) 75%,transparent)}
 /* the stake is made of the same ice as the cubes */
 #pole{border:1px solid var(--ice-edge);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
   background:linear-gradient(var(--ice-edge) 1px,var(--ice-l2) 1px,var(--ice-l2) 50%,var(--ice-edge) 50%,var(--ice-edge) calc(50% + 1px),var(--ice-top) calc(50% + 1px),var(--ice-top)) 0 calc(var(--rh)*-.5)/100% calc(2*var(--rh))}
@@ -480,7 +511,7 @@ body.free:not(.single):not(:has(#info.open)) #map{opacity:1;visibility:visible;t
 /* single view: the pane already says the year, so there is no card above the block */
 body.single .block:is(.sel,.gone) .sign,body.single .signw:is(.sel,.gone) .sign{visibility:hidden}
 #hint{--glass:linear-gradient(140deg,light-dark(rgba(255,255,255,.75),rgba(120,132,137,.34)),light-dark(rgba(244,247,248,.55),rgba(34,43,47,.45)))}
-#info .glk,#info .cmp .pill,#close{border-color:var(--ice-edge)}
+#info .glk,:is(#info .cmp,#coach,.intro) .pill,#close{border-color:var(--ice-edge)}
 /* the cross is drawn, so it sits exactly in the middle of the button */
 #close{font-size:0;background-image:linear-gradient(45deg,transparent calc(50% - .7px),currentColor calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px)),linear-gradient(-45deg,transparent calc(50% - .7px),currentColor calc(50% - .7px) calc(50% + .7px),transparent calc(50% + .7px));background-size:9px 9px;background-position:50% 50%;background-repeat:no-repeat}
 #close:hover{background-color:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14))}
@@ -503,7 +534,7 @@ body.single .block:is(.sel,.gone) .sign,body.single .signw:is(.sel,.gone) .sign{
 body:has(#info.open) #tip{display:none}
 @media (max-width:1060px){#tip{font-size:17px}#legend{font-size:14px}}
 /* more air in the button "Compare with another landmark" */
-#info .cmp .pill{padding:8px 18px;margin-top:14px;font-size:14px;line-height:20px;letter-spacing:.015em;word-spacing:.08em}
+:is(#info .cmp,#coach,.intro) .pill{padding:8px 18px;margin-top:14px;font-size:14px;line-height:20px;letter-spacing:.015em;word-spacing:.08em}
 /* a fine line leads from the chosen glacier to its name */
 #mapCH .lead{fill:none;stroke:var(--accent);stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
 #mapCH .lead.draw{stroke-dasharray:1;animation:lead .7s ease-out both}
@@ -512,9 +543,9 @@ body:has(#info.open) #tip{display:none}
 /* letters in the scene keep their shape at every zoom, so they need not be laid out again in each frame */
 #world text{text-rendering:geometricPrecision}
 /* Compare (single view): a pill per kind of thing, below it the list to choose from */
-#info .cmp-tabs{display:flex;flex-wrap:nowrap;gap:6px}
-#info .cmp .cmp-tabs .pill{margin-top:0;flex:1 1 auto;min-width:0;padding:7px 8px;font-size:12.5px;letter-spacing:.01em;text-align:center;white-space:nowrap}
-#info .cmp .cmp-tabs .pill[aria-expanded=true]{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));color:var(--ink)}
+:is(#info,#coach,.intro) .cmp-tabs{display:flex;flex-wrap:nowrap;gap:6px}
+:is(#info .cmp,#coach,.intro) .cmp-tabs .pill{margin-top:0;flex:1 1 auto;min-width:0;padding:7px 8px;font-size:12.5px;letter-spacing:.01em;text-align:center;white-space:nowrap}
+:is(#info .cmp,#coach,.intro) .cmp-tabs .pill[aria-expanded=true]{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.14));color:var(--ink)}
 #info .cmp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 14px;margin:14px 0 4px;max-height:212px;overflow:auto;overscroll-behavior:contain}
 #info .cmp-list.cmp-year{grid-template-columns:repeat(auto-fill,minmax(62px,1fr))}
 #info .cmp-list button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:5px 0;font-family:var(--font);font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -546,8 +577,62 @@ body.sandbox #scene :is(.block,.lm).sbx{cursor:grab}
 body.sandbox.dragging #scene :is(.block,.lm).sbx{cursor:grabbing}
 #info .cmp .sb-actions{margin-top:22px}
 #info .cmp .sb-actions .pill{flex:0 0 auto;padding:7px 16px}
-#info .cmp .pill:disabled{opacity:.4;cursor:default}
+/* Free mode, arranged like the other version: Reset and Shuffle at the top on the right, Show at the bottom in a column */
+body.sandbox #info{display:flex;flex-direction:column;width:min(290px,100vw);padding:18px 22px 24px}
+body.sandbox #info h2{font-size:34px!important;margin-top:14px}
+body.sandbox #infobody>p{font-size:14px;line-height:1.4}
+body.sandbox #infobody{flex:1 0 auto;display:flex;flex-direction:column}
+body.sandbox #info .cmp .sb-actions{display:grid;grid-template-columns:auto auto;justify-content:end;gap:6px;margin-top:6px}
+body.sandbox #info .sb-actions span{grid-column:1/-1;text-align:right;font-size:13px;line-height:1.25}
+body.sandbox #info .free-show{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;align-items:flex-end}
+body.sandbox #info .free-show h3{text-align:right}
+body.sandbox #info .sb-categories{flex-direction:column;align-items:flex-end;gap:6px}
+body.sandbox #info .free-show :is(.cmp-list,.cmp-hint){align-self:stretch}
+:is(#info .cmp,#coach,.intro) .pill:disabled{opacity:.4;cursor:default}
 #scene .vol .vol-t{fill:var(--ink);font-family:var(--sans);font-weight:500;letter-spacing:-.01em}
+/* stacking (hold one thing over another for 1 s) */
+.stack-target{filter:drop-shadow(0 0 4px var(--accent))}
+#stackLabels text{fill:var(--sign-ink);font-family:var(--sans)}
+.stack-original{visibility:hidden!important}
+/* guided tour after the intro: same frosted card as the intro texts */
+#coach{position:fixed;z-index:10;box-sizing:border-box;left:calc(var(--px) + 238px);bottom:66px;max-width:min(32ch,calc(100vw - 300px));margin:0;padding:26px 34px 32px;
+  font-family:var(--sans);font-weight:400;font-size:clamp(19px,1.6vw,25px);line-height:1.38;letter-spacing:-.012em;color:var(--ink);text-wrap:pretty}
+#coach[hidden]{display:none}
+#coach strong{display:block;font-family:var(--font);font-size:13px;line-height:1.35;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+#coach p{margin:0 0 20px}
+/* the intro cards are the same frosted glass as the info card and the map: same colour, edge, shadow and glow */
+.intro,#coach{border:0;border-radius:0;box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  background:var(--glass)!important}
+.intro.glow,#coach.glow{background:var(--glow),var(--glass)!important}
+.intro.glow:hover,#coach.glow:hover{background:var(--glow),var(--glass-hover)!important}
+#coach{transition:--g .35s}
+:root{--card-flat:rgba(255,255,255,.5);
+  --frost-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grabbable{cursor:grab}
+body.dragging .grabbable{cursor:grabbing}
+/* the last intro step shows what can be clicked: the same glow as under the cursor */
+.dd-list.shine,#freeBtn.shine::after{--g:1}
+#freeBtn.shine::after{transition:--g .35s}
+#scene .block{transition:opacity .6s,filter .45s}
+#scene .block.shine{filter:drop-shadow(0 0 4px var(--ice-edge)) drop-shadow(0 0 14px var(--ice-r2)) drop-shadow(0 0 30px var(--ice-r1))}
+/* a wider glow than under the cursor, so it is seen from afar */
+.dd-list.shine::before{background:radial-gradient(70px circle at var(--mx,0px) var(--my,0px),color-mix(in srgb,var(--ice-r1) 95%,transparent),color-mix(in srgb,var(--ice-l2) 60%,transparent) 55%,transparent 100%),var(--glass)}
+#freeBtn.shine::after{background:radial-gradient(70px circle at calc(var(--mx,0px) - 24px) calc(var(--my,0px) - 1px),color-mix(in srgb,var(--ice-r1) 95%,transparent),color-mix(in srgb,var(--ice-l2) 60%,transparent) 55%,transparent 100%),var(--glass)}
+
+#screenToggle{display:none}
+body.sandbox #screenToggle{display:block;position:fixed;z-index:6;right:calc(min(290px,100vw) + 18px);bottom:14px;margin:0;padding:6px 15px;cursor:pointer;
+  border:1px solid var(--ice-edge);border-radius:99px;font:14px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.01em;color:var(--ink);
+  background:var(--glass);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+body.sandbox #info{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+body.sandbox.sbwide #info{transform:translateX(calc(100% + 24px));pointer-events:none}
+body.sandbox.sbwide #screenToggle{right:18px}
+body.sandbox #screenToggle{transition:right .45s cubic-bezier(.2,.7,.2,1)}
+body.sandbox #screenToggle:hover,body.sandbox #screenToggle:focus-visible{background:var(--glass-hover)}
+#coach .cmp-tabs .pill[hidden]{display:none}
+#coach.coach .cmp-tabs .pill,#scroller~.intro .cmp-tabs .pill{flex:0 0 auto;padding:7px 16px}
+.intro .cmp-tabs{margin-top:20px}
+/* during the intro the stake has no intro button: Skip intro is on the cards, Replay intro comes after the end */
+body.in-intro #skip{visibility:hidden}   /* only as wide as its word */
 </style>
 </head>
 <body>
@@ -572,19 +657,21 @@ body.sandbox.dragging #scene :is(.block,.lm).sbx{cursor:grabbing}
 
 <div id="scroller" aria-hidden="true"></div>
 
-<p class="intro" data-step="0"><span class="kicker">Rhône Glacier · 2022</span>In a single year, the Rhône Glacier lost <b>44.7 million cubic metres</b> of ice. Pressed into one block, that would be a cube with edges <b>355 metres</b> long.</p>
-<p class="intro" data-step="1"><span class="kicker">Next to it, at the same scale</span>To reach the top of the cube, you would have to stack <b>2.8 Prime Towers</b> (126 m) or <b>5.7 Grossmünsters</b> (62 m) on top of each other.</p>
-<p class="intro" data-step="2"><span class="kicker">Longer than the Federal Palace</span>One edge of the cube is as long as <b>1.2 Federal Palaces</b> (300 m long) side by side. To reach the top, you would have to stack <b>5.9 of them</b> (60 m tall).</p>
-<p class="intro" data-step="3"><span class="kicker">45 measured years</span>Each block is one year. GLAMOS measured the Rhône Glacier from 1885 to 1909 and from 2007 to 2026. In five years the glacier grew: those blocks are dark blue.</p>
+<p class="intro" data-step="0"><span class="kicker">Rhône Glacier · 2022</span>In a single year, the Rhône Glacier lost <b>44.7 million cubic metres</b> of ice. Pressed into one block, that would be a cube with edges <b>355 metres</b> long.<span class="cmp-tabs"><button class="pill skip-intro" type="button">Skip intro</button></span></p>
+<p class="intro" data-step="1"><span class="kicker">Next to it, at the same scale</span>To reach the top of the cube, you would have to stack <b>2.8 Prime Towers</b> (126 m) on top of each other. Try it: drag the tower or the cube along the 100&nbsp;m grid.<span class="cmp-tabs"><button class="pill skip-intro" type="button">Skip intro</button></span></p>
+<p class="intro" data-step="2"><span class="kicker">45 measured years</span>Each block is one year. GLAMOS measured the Rhône Glacier from 1885 to 1909 and from 2007 to 2026. In five years the glacier grew: those blocks are dark blue.<span class="cmp-tabs"><button class="pill skip-intro" type="button">Skip intro</button></span></p>
 <nav id="isteps" aria-label="Intro steps">
   <button type="button"><span class="lab">One year of ice</span><span class="dot"></span></button>
   <button type="button"><span class="lab">Prime Tower</span><span class="dot"></span></button>
-  <button type="button"><span class="lab">Federal Palace</span><span class="dot"></span></button>
   <button type="button"><span class="lab">All years</span><span class="dot"></span></button>
 </nav>
 <button id="hint" type="button"><span class="ht">Scroll to continue</span><span class="arr" aria-hidden="true">↓</span><span class="cnt">1 / 4</span></button>
 
+<aside id="coach" class="coach" aria-live="polite" hidden><strong></strong><p></p><span class="cmp-tabs"><button class="pill" type="button" id="coachNext">Done</button><button class="pill" type="button" id="coachSkip">Skip intro</button></span></aside>
 <div id="pole" aria-hidden="true"></div>
+<svg id="ruler" aria-hidden="true"></svg>
+<div id="melt" aria-live="polite"><i class="m-gone"></i><i class="m-was"></i><i class="m-now"></i>
+  <span class="m-was-t"></span><span class="m-now-t"></span><span class="m-val"><b></b><small></small></span><span class="m-key">1 band on the stake = 1 m</span></div>
 <div id="controls">
   <label id="glLabel">Glacier</label>
   <span class="selectwrap" id="glWrap">
@@ -620,7 +707,7 @@ body.sandbox.dragging #scene :is(.block,.lm).sbx{cursor:grabbing}
   <button id="freeBtn" type="button" aria-pressed="false">Free mode</button>
   <button id="about" type="button" >How it was calculated</button>
   <span id="tip">Click a block to compare it.</span>
-  <span id="legend" role="group" aria-label="Show only"><button type="button" data-only="lost" aria-pressed="false" title="Show only the years when the glacier lost ice"><i class="sw loss"></i>Ice lost</button><button type="button" data-only="gained" aria-pressed="false" title="Show only the years when the glacier gained ice"><i class="sw gain"></i>Ice gained</button></span>
+  <span id="legend" role="group" aria-label="Visible ice changes"><button type="button" data-only="lost" aria-pressed="false" title="Show or hide years when the glacier lost ice"><i class="sw loss"></i>Ice lost</button><button type="button" data-only="gained" aria-pressed="false" title="Show or hide years when the glacier gained ice"><i class="sw gain"></i>Ice gained</button></span>
 </div>
 
 <aside id="map" aria-label="Where the glacier lies in Switzerland">
@@ -633,6 +720,7 @@ body.sandbox.dragging #scene :is(.block,.lm).sbx{cursor:grabbing}
   <div id="infobody"></div>
 </aside>
 
+<button id="screenToggle" type="button">Full screen</button>
 <footer>
   <span class="src">Data: <a href="https://www.glamos.ch" target="_blank" rel="noopener">GLAMOS</a> (2026)<span class="long">, Swiss Glacier Mass Balance, doi:10.18750/massbalance.2026.r2026 · Grid 100 m</span></span>
   <button id="skip" type="button">Skip intro</button>
@@ -1477,7 +1565,7 @@ function drawLabels(labels,instant){
 }
 
 function place(it){
-  const p=P(it.cur.x,it.cur.y);
+  const p=P(it.cur.x,it.cur.y,it.lift||0);
   let tr=`translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`;
   if(it.scale!==undefined&&it.scale!==1){                 // grow / shrink around the middle of its footprint
     const c=P(it.w/2,it.dp/2,0), k=Math.max(0.001,it.scale).toFixed(4);
@@ -1486,6 +1574,9 @@ function place(it){
   if(it.tr===tr&&it.trSl===it.sl)return;                    // has not moved: nothing to redraw
   it.tr=tr; it.trSl=it.sl;
   it.el.setAttribute('transform',tr); it.sh.setAttribute('transform',tr); if(it.sl)it.sl.setAttribute('transform',tr);
+  if(it.support)it.sh.setAttribute('opacity','0');else it.sh.removeAttribute('opacity');
+  if(it.above)alignStack(it.above,it);
+  if(it.above||it.support)refreshStackLabels();
 }
 // Puts the children into the given order, but touches only those that have to change places:
 // the longest run that is already in order stays where it is.
@@ -1500,6 +1591,7 @@ function reorder(parent,els){
   const keep=new Set(); for(let k=tails.length?tails[tails.length-1]:-1;k>=0;k=prev[k])keep.add(els[k]);
   for(let k=els.length-1,next=null;k>=0;k--){if(!keep.has(els[k]))parent.insertBefore(els[k],next);next=els[k];}
 }
+let hoverTop=null;   // a block that hovers over another one, about to be stacked: drawn in front
 function sortDepth(){
   const dep=i=>(i.cur.x+i.w/2)*PJ.ax[1]+(i.cur.y+i.dp/2)*PJ.ay[1]
     +(layout==='pick'&&i.kind==='block'&&i.d.year===shownYear?1:0);   // "All glaciers": the chosen year is in front of the year that fades out
@@ -1512,6 +1604,7 @@ function sortDepth(){
     const front=new Set([single,stepOld,...cmpItems]);
     s=s.filter(i=>!front.has(i)).concat(stepping?[...cmpItems,stepOld,single].filter(Boolean):paintOrder([single,...cmpItems],dep));
   }
+  if(hoverTop&&s.includes(hoverTop))s=s.filter(i=>i!==hoverTop).concat(hoverTop);
   items.forEach((it,i)=>{it.ix=i;});
   const key=s.map(i=>i.ix).join(',');
   if(key!==lastOrder){lastOrder=key;reorder(gItems,s.map(i=>i.el));reorder(gSigns,s.filter(i=>i.sl).map(i=>i.sl));}
@@ -1538,6 +1631,7 @@ function cull(){
   else if(anyOut){anyOut=false;for(const b of blocks)setOut(b,false);}
 }
 function applyCam(){
+  if(svg.querySelector("#stackLabels")?.childElementCount)refreshStackLabels();
   cull();
   world.setAttribute('transform',`translate(${W/2},${H/2}) scale(${cam.k}) translate(${-cam.x},${-cam.y})`);
   const yMin=layout==='year'?6:9;      // in the "Year" overview the signs appear a little earlier when zooming in
@@ -1562,6 +1656,7 @@ function fit(list,getPos,pad){
   return {k,x:(x0+x1)/2-((pad.l+W-pad.r)/2-W/2)/k,y:(y0+y1)/2-((pad.t+H-pad.b)/2-H/2)/k};
 }
 const overviewPad=()=>({l:250,r:40,t:88,b:60});   // left: the stake with its words
+let coachPad=false;   // the overview was zoomed out to make room for the last intro card
 const singlePad=()=>({l:250,r:Math.min(440,W-32)+40,t:100,b:80});
 // the legend can show only the years with a loss ('lost') or only those with a gain ('gained'); null = both.
 // At the start only the years with a loss are shown.
@@ -1636,9 +1731,9 @@ function camLerp(a,b,t){return {x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),k:Math.exp(l
 
 // ---------- Intro: the landmarks appear one by one next to the 2022 cube, then walk back to their row ----------
 // Scroll progress t (0…1): when each text card shows, and where a click on its step dot scrolls to.
-const IN={cards:[[0,.2],[.2,.48],[.48,.76],[.76,1.01]], go:[0,.36,.65,.965]};
+const IN={cards:[[0,.2],[.2,.72],[.72,1.01]], go:[0,.36,.965]};
 // landmark, starts growing at, fully grown at
-const STAGE=()=>[[LM.prime,.16,.27],[LM.gross,.24,.34],[LM.bund,.49,.6]];
+const STAGE=()=>[[LM.prime,.16,.27]];
 function stagePos(l){
   const b=byYear[2022], p=home.get(b)||b.cur, e=b.e;
   if(l===LM.prime)return besidePos(b,l);
@@ -1682,10 +1777,10 @@ function introCam(t){
   const K0={k:k0,x:c[0]-0.07*W/k0,y:c[1]-0.14*H/k0};
   const pad=i=>({l:250,r:60,t:Math.max(Math.min(H*0.36,280),Math.max(cardEnd(i-1),cardEnd(i))+20),b:150});
   const at=it=>it===b?(home.get(b)||b.cur):stagePos(it);
-  const K1=fit([b,LM.prime,LM.gross],at,pad(1)), K2=fit([b,LM.prime,LM.gross,LM.bund],at,pad(2));
+  const K1=fit([b,LM.prime],at,pad(1));
   if(k4.home!==home||k4.w!==W||k4.h!==H||k4.labels!==lastLabels)k4={home,w:W,h:H,labels:lastLabels,cam:fitAll(it=>home.get(it)||it.cur)};
   const K4=k4.cam;
-  const keys=[[0,K0],[.08,K0],[.27,K1],[.42,K1],[.57,K2],[.78,K2],[.95,K4]];
+  const keys=[[0,K0],[.08,K0],[.27,K1],[.68,K1],[.94,K4]];
   if(t>=keys[keys.length-1][0])return K4;
   let i=0; while(t>=keys[i+1][0])i++;
   const [ta,A]=keys[i],[tb,B]=keys[i+1];
@@ -1711,31 +1806,96 @@ function introCell(t){
   gCell.classList.toggle('on',on);
 }
 
+// Intro step 2: once the grid square is drawn, the Prime Tower and then the cube slide along the grid and back,
+// to show that both can be dragged later.
+let idRaf=0, idT0=0;
+const ID_LOOP=10.5, ID_STEP=200;
+// Once someone grabs the tower or the cube, the demo stops and they move where the mouse takes them (iOff, metres).
+let iUser=false, iDrag=null;
+const iOff={l:{x:0,y:0},b:{x:0,y:0}};
+function introDemo(on){
+  if(on&&!idRaf){idT0=performance.now();idRaf=requestAnimationFrame(idTick);}
+  if(!on&&idRaf){
+    cancelAnimationFrame(idRaf);idRaf=0;iUser=false;iDrag=null;iOff.l={x:0,y:0};iOff.b={x:0,y:0};
+    const b=byYear[2022];if(b&&home.get(b)){b.cur={...home.get(b)};place(b);}
+    introStage(progress());
+  }
+  for(const it of [byYear[2022],LM.prime])if(it){it.el.classList.toggle('grabbable',!!idRaf);if(it.sl)it.sl.classList.toggle('grabbable',!!idRaf);}
+}
+function idTick(now){
+  idRaf=requestAnimationFrame(idTick);
+  const b=byYear[2022], h=b&&home.get(b); if(!h)return;
+  if(!iUser&&!reduced){
+    const e=((now-idT0)/1000)%ID_LOOP;
+    // the tower moves out, the cube follows it; then the cube goes back, then the tower (1.2 s each)
+    const trip=(a,z)=>e<a?0:e<a+1.2?ease((e-a)/1.2):e<z?1:e<z+1.2?1-ease((e-z)/1.2):0;
+    iOff.l={x:trip(1.6,6.8)*ID_STEP,y:0}; iOff.b={x:trip(3.2,5.0)*ID_STEP,y:0};
+  }
+  introStage(progress());                           // the tower's place in this scroll position
+  LM.prime.cur={x:LM.prime.cur.x+iOff.l.x,y:LM.prime.cur.y+iOff.l.y}; place(LM.prime);
+  b.cur={x:h.x+iOff.b.x,y:h.y+iOff.b.y}; place(b); sortDepth();
+}
+// where tower and cube would stand with these offsets; false if they would overlap
+function iFree(offL,offB){
+  const b=byYear[2022], h=home.get(b), t=stagePos(LM.prime);
+  return !hits(LM.prime,{x:t.x+offL.x,y:t.y+offL.y},b,{x:h.x+offB.x,y:h.y+offB.y});
+}
+svg.addEventListener('pointerdown',e=>{
+  if(!idRaf||free)return;
+  // the other years are still there, only invisible, so the tower and the cube are found by where they are drawn
+  const b=byYear[2022], inR=n=>{if(!n)return false;const r=n.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;};
+  const k=inR(LM.prime.el)||inR(LM.prime.sl)?'l':inR(b.el)||inR(b.sl)?'b':null;
+  if(!k)return;
+  iUser=true; iDrag={k,start:{...iOff[k]},x:e.clientX,y:e.clientY,id:e.pointerId};
+  try{svg.setPointerCapture(e.pointerId);}catch(_){}
+  document.body.classList.add('dragging'); e.preventDefault();
+});
+svg.addEventListener('pointermove',e=>{
+  if(!iDrag||iDrag.id!==e.pointerId)return;
+  const dx=e.clientX-iDrag.x, dy=e.clientY-iDrag.y, det=PJ.ax[0]*PJ.ay[1]-PJ.ay[0]*PJ.ax[1];
+  const o={x:iDrag.start.x+(dx*PJ.ay[1]-dy*PJ.ay[0])/(cam.k*det), y:iDrag.start.y+(dy*PJ.ax[0]-dx*PJ.ax[1])/(cam.k*det)};
+  const lim=v=>Math.max(-1500,Math.min(1500,v)); o.x=lim(o.x); o.y=lim(o.y);
+  const L=iDrag.k==='l'?o:iOff.l, B=iDrag.k==='b'?o:iOff.b;
+  if(iFree(L,B))iOff[iDrag.k]=o;                     // they do not go into each other
+});
+const iDrop=()=>{
+  if(!iDrag)return;
+  const k=iDrag.k, o=iOff[k], g={x:Math.round(o.x/100)*100,y:Math.round(o.y/100)*100};   // it settles on the 100 m grid
+  if(iFree(k==='l'?g:iOff.l,k==='b'?g:iOff.b))iOff[k]=g;
+  iDrag=null; document.body.classList.remove('dragging');
+};
+svg.addEventListener('pointerup',iDrop); svg.addEventListener('pointercancel',iDrop);
+
 // ---------- Scroll / intro ----------
 const steps=[...document.querySelectorAll('.intro')], hint=document.getElementById('hint'), skip=document.getElementById('skip');
 // The last text stands still for a good stretch of scrolling, so there is time to read it.
 // Pairs: how far the page is scrolled, how far the intro is.
-const PACE=[[0,0],[.72,.955],[.97,.98],[1,1]];
+const PACE=[[0,0],[.8,.72],[.9,.955],[.94,.98],[1,1]];   // step 3 (all years) takes less scrolling
 const pace=(v,i,o)=>{let n=0;while(n<PACE.length-2&&v>PACE[n+1][i])n++;const a=PACE[n],b=PACE[n+1];return lerp(a[o],b[o],clamp((v-a[i])/(b[i]-a[i])));};
 function progress(){const m=document.documentElement.scrollHeight-innerHeight;return m>0?pace(clamp(scrollY/m),0,1):1;}
+let skipCoach=false,coachStep=0,coachSoon=false;
 function onScroll(){
   const t=progress();
   const wasFree=free; free=t>0.985;
+  if(!free&&zoomMeasure){zoomMeasure=false;updateRuler(single||sandbox);}   // back in the intro: the stake is the normal one again
   document.body.classList.toggle('free',free);
   const cur=Math.max(0,IN.cards.findIndex(([a,z])=>t>=a&&t<z));
   steps.forEach((s,i)=>{s.classList.toggle('on',!free&&i===cur);s.classList.toggle('past',free||i<cur);});
   dots[0].parentNode.style.setProperty('--i',cur);
   dots.forEach((d,i)=>{d.classList.toggle('on',i===cur);d.classList.toggle('seen',i<cur);d.setAttribute('aria-current',i===cur?'step':'false');});
   introCell(t);
+  introDemo(!free&&t>=.3&&t<.7);
   const last=cur===IN.cards.length-1;
-  hint.querySelector('.ht').textContent=last?'Scroll on to explore all years':'Scroll to continue';
-  hint.querySelector('.cnt').textContent=`${cur+1} / ${IN.cards.length}`;
+  hint.querySelector('.ht').textContent=last?'Continue to compare blocks':'Scroll to continue';
+  hint.querySelector('.cnt').textContent=`${cur+1} / 4`;
   // whoever stops in the last step is taken to the overview after 15 seconds (enough to read the text), so nobody gets stuck before the end
   clearTimeout(finishTimer);
-  if(!free&&t>=IN.cards[IN.cards.length-1][0])finishTimer=setTimeout(()=>{if(!free)scrollToT(1);},15000);
+  
   skip.textContent=free?'Replay intro':'Skip intro';
+  document.body.classList.toggle('in-intro',!free||!!coachStep||coachSoon);
   // Once the overview is reached, the page no longer scrolls: back to the intro only with the button.
-  if(free&&!wasFree){introStage(1);cam=fitAll();applyCam();document.documentElement.classList.add('locked');}
+  if(free&&!wasFree){introStage(1);cam=fitAll();applyCam();document.documentElement.classList.add('locked');
+    if(!skipCoach){coachSoon=true;document.body.classList.add('in-intro');setTimeout(()=>{coachSoon=false;if(free&&!single&&!sandbox&&!coachStep)guidedStep(1);else document.body.classList.toggle('in-intro',!free||!!coachStep);},450);}   /* after the overview has settled */skipCoach=false;}
   if(!free){
     document.documentElement.classList.remove('locked');          // in the intro the page must always scroll
     if(wasFree){closeInfo();}
@@ -1753,6 +1913,7 @@ hint.addEventListener('click',()=>{
   scrollToT(next===undefined?1:next);
 });
 skip.addEventListener('click',()=>{
+  endCoach();skipCoach=!free;
   if(free){document.documentElement.classList.remove('locked');   // "Replay intro" unlocks the scrolling
     if(gl!=='rhone'){setGlUI('rhone');setGlacier('rhone',true);}}
   const top=free?0:document.documentElement.scrollHeight;
@@ -1824,6 +1985,7 @@ function syncFades(before,ms){for(const it of items){const a=before.get(it),b=vi
 // ---------- Legend switch: only the years with a loss, only those with a gain, or both ----------
 const lossName=()=>only==='gained'?'Largest gain first':'Largest loss first';
 function markOff(){
+  if(only&&D.length&&!D.some(d=>d.gain===(only==='gained')))only=only==='lost'?'gained':'lost';
   const lo=document.querySelector('#orderList [data-v="loss"]');
   if(lo&&lo.textContent!==lossName()){lo.textContent=lossName();if(lo.getAttribute('aria-selected')==='true')document.getElementById('order').textContent=lossName();}
   for(const b of blocks){
@@ -1831,11 +1993,13 @@ function markOff(){
     if(b.off===off)continue; b.off=off;
     b.el.classList.toggle('off',off); b.sh.classList.toggle('off',off); b.el.tabIndex=off?-1:0;
   }
-  for(const bt of document.querySelectorAll('#legend [data-only]'))bt.setAttribute('aria-pressed',String(bt.dataset.only===only));
+  for(const bt of document.querySelectorAll('#legend [data-only]'))bt.setAttribute('aria-pressed',String(!only||bt.dataset.only===only));
 }
 function setOnly(v){
   const before=snapVis();
-  only=only===v?null:v;
+  const other=v==='lost'?'gained':'lost';
+  only=!only||only===v?other:null;
+  if(only&&!D.some(d=>d.gain===(only==='gained')))only=v;
   if(layout==='loss')setLayout('loss');   // the order changes too: biggest gain or biggest loss first
   markOff(); syncFades(before,450);
 }
@@ -2281,10 +2445,23 @@ const foot=(a,p)=>{const x=a.ext||0;return {x:p.x-x,y:p.y-x,w:a.w+x,dp:a.dp+x};}
 // or along y, whole footprint) is drawn first. Sorting by the middle point alone fails for big footprints like the
 // Matterhorn: a block standing behind it would be drawn over it, and the mountain would look see-through.
 function paintOrder(list,dep){
+  // Paint a tower from its ground support upwards as one unit, including landmarks.
+  if(list.some(it=>it.support)){
+    const roots=list.filter(it=>!it.support);
+    return groundOrder(roots,dep).flatMap(root=>{
+      const tower=[];
+      for(let it=root;it;it=it.above)tower.push(it);
+      return tower;
+    });
+  }
+  return groundOrder(list,dep);
+}
+function groundOrder(list,dep){
   const F=list.map(it=>foot(it,it.cur)), n=list.length, e=1e-6;
   const behind=(a,b)=>a.x+a.w<=b.x+e||a.y+a.dp<=b.y+e;
   const after=list.map(()=>[]), need=new Array(n).fill(0), D=list.map(dep);
   for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j&&behind(F[i],F[j])&&!behind(F[j],F[i])){after[i].push(j);need[j]++;}
+
   const out=[], done=new Array(n).fill(false);
   while(out.length<n){
     // of everything whose back neighbours are drawn already, the one furthest back comes next
@@ -2348,7 +2525,7 @@ function pushAxis(block,axis,target){
   const fwd=delta>0, size=axis==='x'?'w':'dp', cross=axis==='x'?'y':'x', across=axis==='x'?'dp':'w';
   const ov=(a,aw,b,bw)=>a+aw>b+1e-7&&b+bw>a+1e-7;
   const lo=(b,ax)=>b.g[ax]-(b.ext||0), sz=(b,k)=>b[k]+(b.ext||0);    // back edge and length, volume cubes included
-  const ordered=desk().filter(b=>b!==block).sort((a,b)=>fwd?lo(a,axis)-lo(b,axis):lo(b,axis)-lo(a,axis));
+  const ordered=desk().filter(b=>b!==block&&!b.support).sort((a,b)=>fwd?lo(a,axis)-lo(b,axis):lo(b,axis)-lo(a,axis));
   const moved=[{b:block,old:lo(block,axis)}];
   block.g[axis]=target;
   for(const b of ordered){
@@ -2370,7 +2547,7 @@ function freeRun(b,axis,d){
   const [a0,a1]=GRID_AREA[axis];
   let best=d>0?Math.min(d,a1-(b.g[axis]+b[size])):Math.max(d,a0-lo(b,axis)), hit=null;
   for(const o of desk()){
-    if(o===b)continue;
+    if(o===b||o.support)continue;
     if(!(lo(o,cross)<lo(b,cross)+sz(b,across)-e&&lo(b,cross)<lo(o,cross)+sz(o,across)-e))continue;
     if(d>0){const gap=lo(o,axis)-(lo(b,axis)+sz(b,size));if(gap>-e&&gap<best){best=Math.max(0,gap);hit=o;}}
     else{const gap=(lo(o,axis)+sz(o,size))-lo(b,axis);if(gap<e&&gap>best){best=Math.min(0,gap);hit=o;}}
@@ -2396,6 +2573,7 @@ function glide(now){
       const r=freeRun(b,axis,d);
       b.g[axis]+=r.d;
       if(r.d!==d)slide[v]=0;                          // it touched something, or the edge of the grid
+      if(r.hit&&r.hit.above)collapseTower(r.hit,axis,Math.sign(speed));   // a tower that is hit falls apart
       if(r.hit&&isIce(r.hit)){next=next&&next.b===r.hit?next:{b:r.hit,vx:0,vy:0};next[v]=speed*0.8;}
     }
     if(next){
@@ -2415,7 +2593,7 @@ function glide(now){
   }
   let moved=false;
   for(const b of desk()){
-    if(!b.g)continue;
+    if(!b.g||b.support||b.fall)continue;
     const mine=held&&held.b===b, sl=slide&&slide.b===b;
     const t=mine?held.p:b.g, k=sl?1:mine?0.55:0.22;
     const dx=t.x-b.cur.x, dy=t.y-b.cur.y;
@@ -2445,6 +2623,48 @@ function wetTrail(b){
   setTimeout(()=>w.remove(),700);
   b.wetAt={...p};
 }
+// A sliding block runs into a tower: everything on top of the block that was hit tumbles down,
+// one after the other, and lands on the ground beyond it, a little scattered.
+function collapseTower(base,axis,dir){
+  const tower=[];for(let it=base.above;it;it=it.above)tower.push(it);
+  if(!tower.length)return;
+  delete base.above; stackSign(base);
+  const cross=axis==='x'?'y':'x', bf=foot(base,base.g||base.cur);
+  let reach=(axis==='x'?bf.w:bf.dp)*0.25;
+  tower.forEach((it,i)=>{
+    delete it.support; delete it.above; delete it.beforeStack; stackSign(it);
+    cancelAnimationFrame(it.tw||0); it.tw=0;
+    const f=foot(it,it.cur), along=axis==='x'?f.w:f.dp, side=axis==='x'?f.dp:f.w;
+    reach+=along*(0.6+0.3*Math.random());
+    const to={...it.cur};
+    to[axis]+=dir*reach;
+    to[cross]+=(Math.random()-0.5)*side*0.9;
+    to.x=Math.min(Math.max(to.x,GRID_AREA.x[0]+(it.ext||0)),GRID_AREA.x[1]-it.w);
+    to.y=Math.min(Math.max(to.y,GRID_AREA.y[0]+(it.ext||0)),GRID_AREA.y[1]-it.dp);
+    it.g={...to};
+    fallDown(it,to,560+i*80,i*90);
+  });
+  refreshStackLabels();
+}
+// falling: it flies on a little and drops faster and faster, then gives a small bounce on the ground
+function fallDown(it,to,ms,delay){
+  it.fall=true;
+  const from={...it.cur}, h=it.lift||0, hop=Math.min(h*0.06,30);
+  if(reduced){ms=1;delay=0;}
+  let t0=0;
+  const f=now=>{
+    if(!t0)t0=now+delay;
+    const p=clamp((now-t0)/ms), q=1-(1-p)*(1-p);
+    it.cur={x:lerp(from.x,to.x,q),y:lerp(from.y,to.y,q)};
+    it.lift=p<0.82?h*(1-(p/0.82)**2):hop*Math.sin(Math.PI*(p-0.82)/0.18);
+    it.tr=null; place(it); sortDepth();
+    if(p<1){it.tw=requestAnimationFrame(f);return;}
+    it.tw=0; it.fall=false; it.lift=0; it.cur={...to}; it.from={...to}; it.to={...to}; place(it); sortDepth();
+    if(isIce(it))wetTrail(it);
+    if(!desk().some(t=>t.fall)){rememberCmp();startGlide();}   // all down: the glide sorts out anything that landed inside something
+  };
+  it.tw=requestAnimationFrame(f);
+}
 function throwCmp(b,vx,vy){
   held=null;
   if(reduced||!isIce(b)){dropCmp();rememberCmp();return;}
@@ -2469,7 +2689,7 @@ function snapAxis(b,axis,v){
   let best=g100(v+b[size])-b[size], bestD=reach;
   const me=foot(b,{...b.g,[axis]:v});
   for(const o of desk()){
-    if(o===b||!o.g)continue;
+    if(o===b||o.support||!o.g)continue;
     const f=foot(o,o.g), lo=f[axis], hi=f[axis]+f[size];
     // only things beside it along this axis (their footprints share some of the other axis, or nearly)
     if(me[cross]>f[cross]+f[across]+reach||f[cross]>me[cross]+me[across]+reach)continue;
@@ -2664,6 +2884,7 @@ function setMelt(it,goal){
 }
 
 function enterSingle(it){
+  clearStacks();
   if(sandbox)return;
   if(glSwap)return;                  // the glacier is about to change: this block is on its way out
   if(viewSwitch)viewSwitch();        // a change of view still waiting behind its fade: finish it now
@@ -2697,14 +2918,17 @@ function enterSingle(it){
   for(const t of added)fadeTo(t,0,1,500);
   showBlock(it);
   updateNav();
+  if(coachStep)endCoach();                  // the intro ends in the overview: opening a block closes the last card
 }
 function exitSingle(){
+  if(coachStep)endCoach();
+  clearStacks();
   showLmFact(null);
   stopGlide();
   if(!single)return;
   const lms=cmpItems.filter(c=>c.kind==='lm'), before=snapVis(), was=single;
   single.el.classList.remove('sel'); clearVol(single);
-  single=null; cmpItems=[]; cmpOff.clear(); cmpTab=null;
+  single=null; cmpItems=[]; cmpOff.clear(); cmpTab=null; updateMelt(null);
   for(const t of cmpTemp.slice())dropTemp(t);
   for(const it of items){if(lms.includes(it))continue;it.el.classList.remove('fade','gone');it.sh.classList.remove('fade','gone');}
   // The landmarks do not travel back across the map: they fade out next to the block
@@ -2726,7 +2950,103 @@ function exitSingle(){
 
 // ---------- Info box ----------
 const info=document.getElementById('info'), infobody=document.getElementById('infobody');
+// The stake as a ruler (single view): ticks in metres in the scale of the scene, zero at the ground under the
+// front corner of the block, a line out to the top of the block, and the heights of the landmarks next to it.
+const ruler=document.getElementById('ruler');
+let rulerRaf=0, rulerKey='';
+let zoomMeasure=false;   // after the intro, the first zoom turns the stake into a scale everywhere (overview too)
+// The bands do not jump: the shown band height glides to the new one (when the scale switches, say from
+// 100 m to 200 m, and when the stake turns into a scale or back), and the number fades over.
+let rulerStep=0, rulerBand=0, rulerLeaving=false;
+function updateRuler(it){
+  it=it||zoomMeasure;
+  const pole=document.getElementById('pole');
+  if(!it){
+    if(!document.body.classList.contains('measure')){cancelAnimationFrame(rulerRaf);rulerRaf=0;return;}
+    ruler.classList.remove('on'); rulerLeaving=true;            // the bands glide back to the normal stake, then it ends
+  }else{rulerLeaving=false;document.body.classList.add('measure');ruler.classList.add('on');}
+  if(rulerRaf)return;
+  const tick=()=>{
+    rulerRaf=requestAnimationFrame(tick);
+    if(!drawRuler()&&rulerLeaving){
+      cancelAnimationFrame(rulerRaf);rulerRaf=0;rulerLeaving=false;rulerStep=0;rulerBand=0;rulerKey='';rulerIdle=false;
+      document.body.classList.remove('measure');pole.style.removeProperty('--band');ruler.replaceChildren();
+    }
+  };
+  rulerRaf=requestAnimationFrame(tick);
+}
+// returns true while something still moves
+let poleBox=null, rulerPm=0, rulerIdle=false;   // the stake's size is measured once (again after a resize), not every frame
+addEventListener('resize',()=>{poleBox=null;rulerIdle=false;});
+function drawRuler(){
+  const poleEl=document.getElementById('pole');
+  if(!poleBox){const r=poleEl.getBoundingClientRect();poleBox={top:r.top,right:r.right,rh:2*parseFloat(getComputedStyle(poleEl).top)};}
+  const pole=poleBox, x1=pole.right, rh=pole.rh;
+  // pixels per metre straight up, in the scene as it is zoomed now
+  const pm=Math.abs(P(0,0,1)[1]-P(0,0,0)[1])*cam.k;
+  if(!(pm>0))return false;
+  // nothing changed since the last frame and nothing glides: no work at all
+  if(rulerIdle&&pm===rulerPm&&!rulerLeaving&&rulerKey)return false;
+  rulerPm=pm;
+  // like a scale bar: each band is a round number of metres, about 30 px high; it only switches
+  // when the bands get quite small or large, so it does not flicker at the edge
+  if(!rulerLeaving&&(!rulerStep||rulerStep*pm<17||rulerStep*pm>75)){
+    const raw=30/pm, mag=10**Math.floor(Math.log10(raw));
+    rulerStep=[1,2,5,10].map(m=>m*mag).find(s=>s>=raw);
+  }
+  const goal=rulerLeaving?rh:rulerStep*pm;
+  if(!rulerBand)rulerBand=rh;                                   // it starts from the bands of the normal stake
+  rulerBand=Math.exp(lerp(Math.log(rulerBand),Math.log(goal),0.2));
+  const moving=Math.abs(rulerBand/goal-1)>0.003;
+  if(!moving)rulerBand=goal;
+  rulerIdle=!moving;
+  poleEl.style.setProperty('--band',rulerBand.toFixed(2)+'px');
+  if(rulerLeaving)return moving;
+  // the number once, next to the band nearest the middle of the free part of the stake
+  const B=rulerBand, top=pole.top+1-rh/2, mid=(80+H-140)/2, i=Math.max(0,Math.round((mid-(top+B/2))/B)), y=top+B/2+i*B;
+  const label=fmtM(rulerStep), key=label;
+  let t=ruler.querySelector('text:not(.out)');
+  if(!t||rulerKey!==key){
+    if(t){const old=t;old.classList.add('out');setTimeout(()=>old.remove(),300);}
+    t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=label;ruler.appendChild(t);rulerKey=key;
+  }
+  t.setAttribute('x',x1+6); t.setAttribute('y',(y+3.5).toFixed(1));
+  return moving;
+}
+const fmtM=m=>(m>=100?Math.round(m):+m.toFixed(1)).toLocaleString('de-CH').replace(/\u2019|,/g,'\u2019')+' m';
+addEventListener('resize',()=>{rulerKey='';});
+// The stake in the single view: how far the ice surface sank (or rose) in this year, on average over the glacier.
+// GLAMOS gives the mass balance in mm of water; as ice that is a little more (water is denser than ice).
+const meltBox=document.getElementById('melt');
+function updateMelt(it){
+  updateRuler(it);
+  const d=null&&it&&it.d;   // variant 1 (melt on the stake) is switched off while the ruler is tried
+  if(!d||d.sum||typeof d.ba!=='number'){meltBox.classList.remove('on');return;}
+  const pole=document.getElementById('pole'), rh=2*parseFloat(getComputedStyle(pole).top);
+  const m=-(d.ba/1000)*WATER/ICE, gain=m<0, px=Math.abs(m)*rh;         // metres of ice lost (negative: gained)
+  const y0=1+Math.round(innerHeight*0.3/rh)*rh, y1=gain?y0-px:y0+px;    // the old surface sits on a band edge
+  const q=c=>meltBox.querySelector(c), wasOn=meltBox.classList.contains('on');
+  meltBox.classList.toggle('gain',gain);
+  q('.m-was-t').textContent=`Ice surface ${date(d.start)}`;
+  q('.m-now-t').textContent=`Ice surface ${date(d.end)}`;
+  q('.m-val b').textContent=`${gain?'+':'−'}${Math.abs(m).toFixed(2)} m`;
+  q('.m-val small').textContent=gain?'of ice gained, on average over the glacier':'of ice melted away, on average over the glacier';
+  const set=(y,gone)=>{q('.m-now').style.top=y+'px';q('.m-gone').style.top=Math.min(y0,y)+'px';q('.m-gone').style.height=Math.abs(y-y0)+'px';
+    q('.m-now-t').style.top=(y+(gain?-14:16))+'px';};
+  q('.m-was').style.top=y0+'px'; q('.m-was-t').style.top=(y0+(gain?16:-14))+'px';
+  const mid=gain?y0+70:y1+64; q('.m-val').style.top=mid+'px'; q('.m-key').style.top=(mid+62)+'px';
+  if(!wasOn){
+    // it melts down in front of you: first both surfaces together, then the new one sinks to its place
+    for(const n of meltBox.querySelectorAll('i,span'))n.style.transition='none';
+    set(y0); void meltBox.offsetWidth;
+    for(const n of meltBox.querySelectorAll('i,span'))n.style.transition='';
+    meltBox.classList.add('on');
+    setTimeout(()=>set(y1),350);
+  }else set(y1);
+}
+addEventListener('resize',()=>{if(single)updateMelt(single);});
 function showBlock(it){
+  updateMelt(it);
   const d=it.d, m2=d.area*1e6, kick=`<p class="glk">${glName()}</p>`;
   const dates=`Measured from ${date(d.start)} to ${date(d.end)}`;
   const cmp=cmpHTML(it);
@@ -2850,6 +3170,7 @@ function stepSingle(dir){
 // In both directions the landmark moves back so the blocks pass in front of it, then it comes forward again.
 let stepping=false, stepTimer=null, stepOld=null;
 function stepTo(n,dir){
+  clearStacks();
   stopGlide();
   const old=single, D=Math.max(old.e,n.e)*1.3+300;
   clearVol(old);
@@ -2880,7 +3201,7 @@ prevb.addEventListener('click',()=>stepSingle(-1));
 nextb.addEventListener('click',()=>stepSingle(1));
 
 // ---------- Glow under the cursor on frosted glass ----------
-const GLASS='#map,#info,.intro,.dd-list,#isteps';
+const GLASS='#map,#info,.intro,#coach,.dd-list,#isteps';
 document.querySelectorAll(GLASS).forEach(n=>n.classList.add('glow'));
 const GLOWY=GLASS+',#legend button,#freeBtn';   // the legend pills glow too, but keep their own background
 // The glow follows the cursor with a slight delay: each frame it moves a part of the way to the cursor.
@@ -2935,6 +3256,172 @@ svg.addEventListener('pointerleave',()=>showLmFact(null));
 info.addEventListener('scroll',()=>info.classList.toggle('scrolled',info.scrollTop>4),{passive:true});
 
 // ---------- Drag, click, zoom ----------
+
+// Stack links use the same world metres as the projection. A support can itself
+// sit on another object; moving it carries the objects above it.
+function supportHeight(it){
+  if(it.e)return it.e+(it.ext||0);
+  return ({prime:126,gross:62,jet:140,bridge:34.5,matter:1218,hb:26,zhdk:75,train:4,bund:60})[it.key.slice(2)]||0;
+}
+// Draw stack labels in screen space so the cards remain legible at overview zoom.
+let labelFrame=0;
+const stackLayer=el('g',{id:'stackLabels','pointer-events':'none'},svg);
+function refreshStackLabels(){
+  if(!labelFrame)labelFrame=requestAnimationFrame(()=>{
+    labelFrame=0;stackLayer.replaceChildren();
+    const ordered=desk().filter(it=>it.support||it.above);
+    const occupied=[];
+    const panelLeft=single?info.getBoundingClientRect().left:W;
+    const cards=ordered.map(it=>{
+      const f=foot(it,it.cur),z=(it.lift||0)+supportHeight(it)*.45;
+      const p=P(f.x,f.y+f.dp,z);
+      return {it,x:W/2+(p[0]-cam.x)*cam.k,y:H/2+(p[1]-cam.y)*cam.k};
+    }).sort((a,b)=>a.y-b.y);
+    for(const card of cards){
+      const {it,x,y}=card;
+      if(x<0||x>W||y<0||y>H)continue;
+      const sign=it.sign||it.el.querySelector('.sign');
+      const lines=Array.from(sign?.querySelectorAll('text')||[],t=>t.textContent);
+      if(!lines.length)continue;
+      const g=el('g',{},stackLayer);
+      const labels=lines.map((txt,i)=>{const t=el('text',{x:7,y:14+i*13,'font-size':i?11:12,'font-weight':i?400:600},g);t.textContent=txt;return t;});
+      const width=Math.ceil(Math.max(...labels.map(t=>t.getComputedTextLength())))+14,height=lines.length*13+7;
+      const left=Math.max(2,Math.min(panelLeft-width-4,x-width-12));
+      let cy=Math.max(2,Math.min(H-height-2,y-height/2));
+      for(const r of occupied)if(left<r.right&&left+width>r.left&&cy<r.bottom+3&&cy+height>r.top-3)cy=r.bottom+3;
+      occupied.push({left,right:left+width,top:cy,bottom:cy+height});
+      el('path',{d:`M${left+width} ${cy+height/2} L${x} ${y}`,stroke:'var(--ice-edge)',fill:'none'},stackLayer);
+      const rect=el('rect',{x:0,y:0,width,height,rx:3,fill:'var(--sign)',stroke:'var(--sign-line)'},g);
+      g.insertBefore(rect,g.firstChild);g.setAttribute('transform',`translate(${left} ${cy})`);stackLayer.appendChild(g);
+    }
+  });
+}
+function stackSign(it){
+  const active=!!(it.support||it.above);it.el.classList.toggle('in-stack',active);
+  (it.sign||it.el.querySelector('.sign'))?.classList.toggle('stack-original',active);
+}
+// where the top object stands on its base: ground position and height
+function stackTarget(top,base){
+  const a=foot(top,{x:0,y:0}),b=foot(base,base.cur);
+  const front=a.w*a.dp>b.w*b.dp;
+  return {cur:{x:b.x-a.x+(front?b.w-a.w:0),y:b.y-a.y+(front?b.dp-a.dp:0)},lift:(base.lift||0)+supportHeight(base)};
+}
+function alignStack(top,base){
+  if(top.tw)return;                                   // still on its way up or down: the tween places it
+  const t=stackTarget(top,base);
+  top.cur=t.cur; top.lift=t.lift;
+  top.g={...top.cur};top.to={...top.cur};top.from={...top.cur};place(top);
+}
+// a soft move up onto a stack or down from it: position (if given) and height glide together
+function tweenStack(it,toCur,toLift,ms,done){
+  cancelAnimationFrame(it.tw||0);
+  const fromCur={...it.cur}, fromLift=it.lift||0, t0=performance.now();
+  if(reduced)ms=1;
+  const f=now=>{
+    const p=clamp((now-t0)/ms), q=ease(p);
+    if(toCur)it.cur={x:lerp(fromCur.x,toCur.x,q),y:lerp(fromCur.y,toCur.y,q)};
+    it.lift=lerp(fromLift,toLift,q); it.tr=null; place(it);
+    if(it.above||it.support)refreshStackLabels();
+    if(p<1){it.tw=requestAnimationFrame(f);return;}
+    it.tw=0; if(done)done();
+  };
+  it.tw=requestAnimationFrame(f);
+}
+function detachStack(top){
+  if(!top.support)return;
+  const base=top.support;delete base.above;delete top.support;top.lift=0;stackSign(top);stackSign(base);refreshStackLabels();
+  if(top.beforeStack)top.cur={...top.beforeStack};
+  delete top.beforeStack;top.g={...top.cur};top.to={...top.cur};top.from={...top.cur};place(top);
+}
+function clearStacks(){
+  cancelDwell();
+  for(const it of items)if(it.support)detachStack(it);
+}
+svg.addEventListener('dblclick',event=>{
+  if(!single&&!sandbox)return;
+  const node=event.target.closest('.block,.lm,.signw');
+  let member=desk().find(it=>it.el===node||it.sl===node);
+  if(!member||!(member.above||member.support))return;
+  event.preventDefault();cancelDwell();stopGlide();
+  const below=member.support, above=member.above;
+  const ground={...member.cur};
+  delete member.above;delete member.support;
+  if(below){
+    delete below.above;
+    if(above){below.above=above;above.support=below;alignStack(above,below);}
+    stackSign(below);
+  }else if(above){
+    delete above.support;delete above.beforeStack;
+    above.cur=ground;above.lift=0;
+    above.g={...ground};above.from={...ground};above.to={...ground};place(above);
+  }
+  if(above)stackSign(above);
+  member.cur={...(member.beforeStack||ground)};delete member.beforeStack;
+  member.lift=0;stackSign(member);
+  const occupied=desk().filter(it=>it!==member);
+  let other;
+  while((other=occupied.find(o=>hits(member,member.cur,o,o.cur)))){
+    const edge=foot(other,other.cur);
+    member.cur.x=edge.x+edge.w+(member.ext||0);
+  }
+  member.g={...member.cur};member.to={...member.cur};member.from={...member.cur};place(member);
+  sortDepth();refreshStackLabels();rememberCmp();
+});
+let dwell=null;
+function cancelDwell(){
+  if(!dwell)return;
+  clearTimeout(dwell.timer);dwell.base.el.classList.remove('stack-target');dwell=null;
+}
+function stackUnderPointer(top,x,y){
+  const family=new Set();for(let it=top;it;it=it.above)family.add(it);
+  const active=desk();
+  for(const node of document.elementsFromPoint(x,y)){
+    const shape=node.closest('.block,.lm');
+    if(!shape)continue;
+    let base=active.find(it=>it.el===shape);
+    if(!base||family.has(base))continue;
+    while(base.above)base=base.above;
+    if(!family.has(base))return base;
+  }
+  return null;
+}
+function checkDwell(top,x,y){
+  const base=stackUnderPointer(top,x,y);
+  if(dwell&&dwell.base===base)return true;
+  cancelDwell();if(!base)return false;
+  base.el.classList.add('stack-target');
+  dwell={base,timer:setTimeout(()=>{
+    if(!drag||drag.object!==top||!desk().includes(base)){cancelDwell();return;}
+    cancelDwell();doStack(top,base,420);
+  },700)};
+  return true;
+}
+
+// put one thing on top of another, gliding up softly
+function doStack(top,base,ms){
+  if(drag&&drag.hover){clearTimeout(drag.hoverT);drag.hover.el.classList.remove('stack-target');drag.hover=null;}
+  hoverTop=null;stopGlide();top.beforeStack={...drag.start};top.support=base;base.above=top;
+  stackSign(top);stackSign(base);drag.stacked=true;sortDepth();
+  const t=stackTarget(top,base);
+  tweenStack(top,t.cur,t.lift,ms,()=>{alignStack(top,base);refreshStackLabels();sortDepth();rememberCmp();});
+}
+// the thing whose footprint the dragged one would run into (the top of its tower), or none
+function hoverTarget(top,p){
+  const family=new Set();for(let it=top;it;it=it.above)family.add(it);
+  for(const b of desk()){
+    if(family.has(b)||b.support||!hits(top,p,b,b.g||b.cur))continue;
+    let t=b;while(t.above)t=t.above;
+    if(!family.has(t))return t;
+  }
+  return null;
+}
+// leaving the thing it hovered over: it sinks back to the ground
+function endHover(){
+  if(!drag||!drag.hover)return;
+  clearTimeout(drag.hoverT);drag.hover.el.classList.remove('stack-target');drag.hover=null;
+  const top=drag.object;tweenStack(top,null,0,220,()=>{hoverTop=null;sortDepth();});
+}
+
 let drag=null;
 svg.addEventListener('pointerdown',e=>{
   // in the single view, the block and everything it is compared with can be dragged along the grid
@@ -2949,13 +3436,47 @@ svg.addEventListener('pointermove',e=>{
     drag.moved=true;document.body.classList.add('dragging');try{svg.setPointerCapture(drag.id);}catch(_){}
     // a move that is still running is finished at once, so it does not pull the things back
     if(drag.object&&anim){for(const it of items){it.cur={...it.to};place(it);}anim=null;svg.classList.remove('moving');drag.start={...drag.object.cur};}
-    if(drag.object)grabCmp(drag.object);
+    if(drag.object){
+      if(drag.object.support)drag.floating=drag.object.support;   // it stays up there until it has left its base
+      else grabCmp(drag.object);
+    }
   }
   if(!drag.moved)return;
   if(drag.object){
     // the mouse movement on screen, turned back into metres on the ground
     const det=PJ.ax[0]*PJ.ay[1]-PJ.ay[0]*PJ.ax[1];
     const wx=drag.start.x+(dx*PJ.ay[1]-dy*PJ.ay[0])/(cam.k*det), wy=drag.start.y+(dy*PJ.ax[0]-dx*PJ.ax[1])/(cam.k*det);
+    if(drag.stacked)return;
+    if(drag.floating){
+      const top=drag.object, base=drag.floating;
+      cancelAnimationFrame(top.tw||0); top.tw=0;
+      top.cur={x:wx,y:wy}; top.tr=null; place(top); refreshStackLabels();
+      if(hits(top,top.cur,base,base.cur))return;
+      // off the base: the link goes, and it sinks softly to the ground while it is still being dragged
+      delete base.above; delete top.support; delete top.beforeStack; drag.floating=null;
+      stackSign(top); stackSign(base); refreshStackLabels(); sortDepth();
+      top.g={...top.cur}; grabCmp(top);
+      tweenStack(top,null,0,280,()=>{refreshStackLabels();sortDepth();});
+    }
+    drag.goal={x:wx,y:wy};
+    // how fast the mouse moves (pixels per millisecond, smoothed): slowly onto another thing stacks, a quick shove pushes
+    const now=performance.now(), last=drag.last;
+    if(last){const v=Math.hypot(e.clientX-last.x,e.clientY-last.y)/Math.max(1,now-last.t);drag.sp=drag.sp==null?v:drag.sp*0.6+v*0.4;}
+    drag.last={x:e.clientX,y:e.clientY,t:now};
+    if(sandbox&&held){
+      const top=drag.object, hb=hoverTarget(top,{x:wx,y:wy})||hoverTarget(top,{x:snapAxis(top,'x',wx),y:snapAxis(top,'y',wy)});   // also where it would snap to
+      if(hb&&(drag.hover===hb||(drag.sp||0)<1.4)){
+        if(drag.hover!==hb){
+          endHover();cancelDwell();drag.hover=hb;hoverTop=top;hb.el.classList.add('stack-target');
+          tweenStack(top,null,(hb.lift||0)+supportHeight(hb),240);
+          drag.hoverT=setTimeout(()=>{if(drag&&drag.object===top&&drag.hover===hb&&desk().includes(hb))doStack(top,hb,300);},650);
+        }
+        held.p={x:wx,y:wy};top.g={x:wx,y:wy};startGlide();
+        return;
+      }
+      endHover();
+    }
+    if(checkDwell(drag.object,e.clientX,e.clientY))return;
     moveOnGrid(drag.object,wx,wy);
     // the last moments of the movement, to know how fast it was thrown
     const t=performance.now(); (drag.trace||(drag.trace=[])).push({t,x:wx,y:wy});
@@ -2967,6 +3488,15 @@ svg.addEventListener('pointermove',e=>{
 svg.addEventListener('pointerup',e=>{
   if(drag&&drag.id!==e.pointerId)return;
   if(drag?.object){
+    if(drag.hover&&!drag.stacked){cancelDwell();doStack(drag.object,drag.hover,260);}   // let go over another thing: it goes on top
+    if(drag.stacked){cancelDwell();drag=null;document.body.classList.remove('dragging');return;}
+    if(drag.floating){                                // let go while still over its base: it settles back on top
+      const top=drag.object, base=drag.floating, t=stackTarget(top,base);
+      tweenStack(top,t.cur,t.lift,260,()=>{alignStack(top,base);refreshStackLabels();rememberCmp();});
+      drag=null;document.body.classList.remove('dragging');return;
+    }
+    if(dwell&&held&&drag.goal)moveOnGrid(drag.object,drag.goal.x,drag.goal.y);
+    cancelDwell();
     if(drag.moved&&(single||sandbox)){
       const tr=drag.trace||[], a=tr[0], z=tr[tr.length-1], dt=a&&z?z.t-a.t:0;
       // still moving when let go (not held still for a moment first): it slides on
@@ -2984,10 +3514,11 @@ svg.addEventListener('pointerup',e=>{
   }
   drag=null;document.body.classList.remove('dragging');
 });
-svg.addEventListener('pointercancel',()=>{if(held){dropCmp();if(single)rememberCmp();}drag=null;document.body.classList.remove('dragging');});
+svg.addEventListener('pointercancel',()=>{endHover();cancelDwell();if(held){dropCmp();if(single)rememberCmp();}drag=null;document.body.classList.remove('dragging');});
 let kKey='', kFit=1;
 const kRange=()=>{const key=[gl,layout,shownYear,W,H,single?1:0].join();if(key!==kKey||anim){kKey=key;kFit=fitAll().k;}const k=kFit;return [k*0.35,Math.max(8,k*40)];};
 function zoomAt(f,cx,cy){
+  if(free&&!coachStep&&!zoomMeasure){zoomMeasure=true;updateRuler(true);}
   const [kmin,kmax]=kRange(), k=Math.max(kmin,Math.min(kmax,cam.k*f));
   const wx=cam.x+(cx-W/2)/cam.k, wy=cam.y+(cy-H/2)/cam.k;     // world point under the pointer stays put
   cam={k,x:wx-(cx-W/2)/k,y:wy-(cy-H/2)/k};
@@ -2997,6 +3528,7 @@ function zoomAt(f,cx,cy){
 // Mouse wheel: zoom in steps, but glide to each step instead of jumping
 let wheelGoal=null, wheelRaf=0;
 function wheelZoom(f,cx,cy){
+  if(free&&!coachStep&&!zoomMeasure){zoomMeasure=true;updateRuler(true);}
   const [kmin,kmax]=kRange();
   wheelGoal={k:Math.max(kmin,Math.min(kmax,(wheelGoal?wheelGoal.k:cam.k)*f)),cx,cy};
   if(!wheelRaf)wheelRaf=requestAnimationFrame(function step(){
@@ -3121,6 +3653,7 @@ function sbOptions(){
 }
 // The blocks for the chosen glaciers and years, and the chosen landmarks; things already there keep their place.
 function sbBuild(){
+  clearStacks();
   const want=[], made=[];
   const one=GL_KEYS.filter(k=>sbSel.Glacier.has(k)).length===1;
   for(const k of GL_KEYS){
@@ -3166,7 +3699,7 @@ function sbPlace(list){
 // Nothing may stand inside something else (for example when volume cubes appear around the blocks):
 // row by row, from the back, a thing that overlaps moves right until it stands edge to edge with what is in its way.
 function sbResolve(tg){
-  const pos=t=>tg.get(t)||t.cur, list=[...sbItems].sort((a,b)=>{const A=foot(a,pos(a)),B=foot(b,pos(b));return (A.y+A.dp)-(B.y+B.dp)||A.x-B.x;});
+  const pos=t=>tg.get(t)||t.cur, list=sbItems.filter(it=>!it.support).sort((a,b)=>{const A=foot(a,pos(a)),B=foot(b,pos(b));return (A.y+A.dp)-(B.y+B.dp)||A.x-B.x;});
   const placed=[];
   for(const t of list){
     const p={...pos(t)};
@@ -3184,30 +3717,38 @@ function sbSettle(ms=700){
   for(const [t,p] of tg)if(t.g)t.g={...p};               // so a later glide does not pull them back
   animate(tg,null,null,ms);
 }
-const sbFit=()=>fit(sbItems.map(it=>({it,box:withVol(it).box})),o=>o.it.cur,singlePad());
+const sbFit=()=>fit(sbItems.map(it=>({it,box:withVol(it).box})),o=>o.it.cur,{...singlePad(),r:document.body.classList.contains('sbwide')?40:Math.min(290,W-32)+40});   // free mode: the narrower card
 function sbPanel(){
   const o=sbOptions(), tabs=CMP_CATS.map(c=>`<button class="pill" type="button" data-sb-tab="${c}" aria-expanded="${sbTab===c}">${CMP_NAMES[c]}${sbSel[c].size?` · ${sbSel[c].size}`:''}</button>`).join('');
   const list=sbTab?`<div class="cmp-list cmp-${sbTab.toLowerCase()}" role="group" aria-label="${CMP_NAMES[sbTab]}">${o[sbTab].map(([k,label])=>`<button type="button" data-sb-item="${sbTab}" value="${k}" aria-pressed="${sbSel[sbTab].has(k)}">${label}</button>`).join('')}</div>`:'';
   const n=sbItems.length;
   infobody.innerHTML=`<h2 style="font-size:46px">Free mode</h2>
     <p>Drag, push and throw the blocks of ice and the landmarks. Choose what stands on the ground.</p>
-    <div class="cmp"><h3>Show</h3><div class="cmp-tabs">${tabs}</div>${list}
+    <div class="cmp"><div class="cmp-tabs sb-actions"><span>Press to try different distributions:</span><button class="pill" type="button" data-sb-act="reset">Reset</button><button class="pill" type="button" data-sb-act="shuffle"${n<2?' disabled':''}>Shuffle</button></div></div>
+    <div class="cmp free-show"><h3>Show</h3><div class="cmp-tabs sb-categories">${tabs}</div>${list}
     ${n?'':'<p class="cmp-hint">Nothing on the ground. Choose a landmark, or a glacier and a year.</p>'}
-    ${sbSel.Volume.size&&!sbItems.some(t=>t.vol)&&sbItems.some(t=>t.kind==='cmp')?'<p class="cmp-hint">GLAMOS gives the volume only for the years measured without a gap around 2016.</p>':''}
-    <div class="cmp-tabs sb-actions"><button class="pill" type="button" data-sb-act="reset">Reset</button><button class="pill" type="button" data-sb-act="shuffle"${n<2?' disabled':''}>Shuffle</button></div></div>`;
+    ${sbSel.Volume.size&&!sbItems.some(t=>t.vol)&&sbItems.some(t=>t.kind==='cmp')?'<p class="cmp-hint">GLAMOS gives the volume only for the years measured without a gap around 2016.</p>':''}</div>`;
   info.classList.add('open');
 }
 function sbGo(cam2,ms=700){
   const from={...cam},t0=performance.now();
   (function z(now){const p=ease(clamp((now-t0)/ms));cam=camLerp(from,cam2,p);applyCam();if(p<1&&sandbox)requestAnimationFrame(z);})(t0);
 }
+// Full screen: the info card slides out to the right, the scene gets the whole width
+const screenBtn=document.getElementById('screenToggle');
+function setWide(on){
+  document.body.classList.toggle('sbwide',on);
+  screenBtn.textContent=on?'Exit full screen':'Full screen';
+  if(sandbox)sbGo(sbFit(),600);
+}
+screenBtn.addEventListener('click',()=>setWide(!document.body.classList.contains('sbwide')));
 function enterSandbox(){
   if(sandbox||!free)return;
   if(single)exitSingle();
   if(glSwap)glSwap(); if(viewSwitch)viewSwitch();   // a change still waiting behind its fade: finish it now
   stopAllFx(); if(morph)finishMorph(); stopGlide();
   if(anim){for(const it of items)if(it.to){it.cur={...it.to};place(it);}anim=null;svg.classList.remove('moving');}   // a move still running: jump to its end
-  sbCam={...cam}; sandbox=true; sbItems=[]; sbStart.clear(); sbTab=null;
+  sbCam={...cam}; sandbox=true; sbItems=[]; sbStart.clear(); sbTab=null; rulerKey=''; updateRuler(true);
   for(const c of CMP_CATS)sbSel[c].clear();
   // it starts with what the overview shows: the glacier, its years and the landmarks, where they stand now
   const keys=GLACIERS[gl].all?GL_KEYS:[gl];
@@ -3250,12 +3791,14 @@ function snowStart(){
   })(snowT);
 }
 function exitSandbox(){
+  clearStacks();
   if(!sandbox)return;
+  document.body.classList.remove('sbwide'); screenBtn.textContent='Full screen';
   stopGlide();
   for(const t of sbItems)if(t.kind==='cmp')clearVol(t);
   for(const t of cmpTemp.slice())dropTemp(t);
   for(const l of LMS){for(const n of parts(l))n.classList.remove('sbx');snapHome(l);}
-  sandbox=false; sbItems=[];
+  sandbox=false; sbItems=[]; updateRuler(single);
   document.body.classList.remove('sandbox');
   setModeUI();
   info.classList.remove('open');
@@ -3308,7 +3851,7 @@ infobody.addEventListener('click',e=>{
   if(tab){const c=tab.dataset.sbTab;focus=`[data-sb-tab="${c}"]`;if(sbTab===c){sbTab=null;sbSel[c].clear();sbBuild();}else{sbTab=c;sbPanel();}}
   else if(item){const c=item.dataset.sbItem,s=sbSel[c],v=item.value;if(s.has(v))s.delete(v);else s.add(v);focus=`[data-sb-item="${c}"][value="${v}"]`;sbBuild();}
   else if(act){
-    stopGlide();
+    clearStacks();stopGlide();
     if(act.dataset.sbAct==='shuffle'){
       // every thing to another place, in a square of rows with room between them
       const list=[...sbItems].sort(()=>Math.random()-.5), cols=Math.ceil(Math.sqrt(list.length));
@@ -3328,6 +3871,109 @@ infobody.addEventListener('click',e=>{
   if(focus)infobody.querySelector(focus)?.focus({preventScroll:true});
 });
 addEventListener('keydown',e=>{if(sandbox&&e.key==='Escape')exitSandbox();});
+
+
+const coach=document.getElementById('coach');
+// Last intro step: how to compare. First click a block, then drag it or the landmark next to it.
+let demoTimer=0;
+function endCoach(){clearTimeout(demoTimer);coachStep=0;coach.hidden=true;document.body.classList.toggle('in-intro',!free);shineStop();
+  if(coachPad){coachPad=false;if(free&&!single&&!sandbox)animate(new Map(),fitAll(),null,reduced?1:900);}}
+// Glacier, Arrange by, Free mode and one random block light up one after the other, like the glow under the cursor.
+let shineRaf=0, shineT0=0, shineBlock=null, shineB0=0, shineWait=0;
+// The overview zooms out just enough (around the corner away from the card) that the card covers no block, landmark or heading.
+function coachRoomCam(){
+  const card=coach.getBoundingClientRect(), pad=8, old={...cam};
+  const els=[...blocks,...LMS].filter(it=>visible(it)).map(it=>it.el).concat(gLabels?[gLabels]:[]);
+  const covered=()=>els.some(n=>{const r=n.getBoundingClientRect();return r.width&&r.left<card.right+pad&&r.right>card.left-pad&&r.top<card.bottom+pad&&r.bottom>card.top-pad;});
+  cam=fitAll(); applyCam();
+  const A={x:(card.left+card.right)/2<W/2?W-40:300,y:(card.top+card.bottom)/2<H/2?H-60:88};   // the corner away from the card stays put
+  for(let i=0;i<30&&covered();i++){
+    const wx=cam.x+(A.x-W/2)/cam.k, wy=cam.y+(A.y-H/2)/cam.k, k=cam.k*0.96;
+    cam={...cam,k,x:wx-(A.x-W/2)/k,y:wy-(A.y-H/2)/k}; applyCam();
+  }
+  const out={...cam}; cam=old; applyCam(); return out;
+}
+const shineBtns=()=>[document.querySelector('#glWrap .dd-list'),document.querySelector('#orderWrap .dd-list'),document.getElementById('freeBtn')];
+function shineStop(){cancelAnimationFrame(shineRaf);shineRaf=0;clearTimeout(shineWait);shineBtns().forEach(n=>{if(n){n.style.transform='';n.style.filter='';n.style.transformOrigin='';}});document.querySelectorAll('.shine').forEach(n=>n.classList.remove('shine'));if(shineBlock){shineBlock.el.style.filter='';if(shineBlock.scale!==undefined&&shineBlock.scale!==1){shineBlock.scale=1;place(shineBlock);}}}
+// a random block that is fully on screen and not under the card
+function pickShineBlock(){
+  const c=coach.getBoundingClientRect(), under=r=>!coach.hidden&&r.left<c.right&&r.right>c.left&&r.top<c.bottom&&r.bottom>c.top;
+  const vis=blocks.filter(b=>{if(b.off||!visible(b))return false;const r=b.el.getBoundingClientRect();return r.width>20&&r.left>0&&r.right<innerWidth&&r.top>0&&r.bottom<innerHeight&&!under(r);});
+  // one of the blocks near the middle of the free space, so the zoom does not push the scene off the screen
+  const mx=W*0.55, my=(88+(coach.hidden?H:c.top))/2, d=b=>{const r=b.el.getBoundingClientRect();return Math.hypot((r.left+r.right)/2-mx,(r.top+r.bottom)/2-my);};
+  const near=vis.sort((a,b)=>d(a)-d(b)).slice(0,8);
+  return near[Math.floor(Math.random()*near.length)]||byYear[2022];
+}
+function shineStart(b){
+  shineStop();
+  shineBlock=b||null;      // the block joins later (see guidedStep), so the eye goes to the buttons first
+  shineT0=performance.now(); shineRaf=requestAnimationFrame(shineTick);
+}
+function shineTick(now){
+  shineRaf=requestAnimationFrame(shineTick);
+  const seq=shineBtns();
+  // the three buttons 1.2 s each with a short gap, then a pause
+  const t=(now-shineT0)/1000, e=t%6.5, i=Math.floor(e/1.6), p=(e%1.6)/1.2;
+  seq.forEach((n,k)=>{
+    if(!n)return;
+    const on=k===i&&p<=1; n.classList.toggle('shine',on);
+    if(on){const r=n.getBoundingClientRect();n.style.setProperty('--mx',(r.width*(0.08+0.84*p)).toFixed(1)+'px');n.style.setProperty('--my',(r.height/2).toFixed(1)+'px');}
+    // while it is lit, the button pulses like the block: it grows a little and glows in the cursor colours
+    const a=on?Math.sin(Math.PI*p):0;
+    n.style.transformOrigin='left center';
+    n.style.transform=a>0.001?`scale(${(1+0.07*a).toFixed(3)})`:'';
+    n.style.filter=a>0.001?`drop-shadow(0 0 ${(3+7*a).toFixed(1)}px color-mix(in srgb,var(--ice-r1) 90%,transparent)) drop-shadow(0 0 ${(4+12*a).toFixed(1)}px color-mix(in srgb,var(--ice-l2) 70%,transparent))`:'';
+  });
+  // the block pulses the whole time: it glows and grows a little, every 1.8 s
+  const b=shineBlock; if(!b)return;
+  const a=0.5-0.5*Math.cos(2*Math.PI*((now-shineB0)/1000)/1.8);
+  b.scale=1+0.08*a; place(b);
+  b.el.style.filter=`drop-shadow(0 0 ${(2+6*a).toFixed(1)}px color-mix(in srgb,var(--ice-r1) 95%,transparent)) drop-shadow(0 0 ${(6+18*a).toFixed(1)}px color-mix(in srgb,var(--ice-l2) 80%,transparent)) drop-shadow(0 0 ${(4+10*a).toFixed(1)}px var(--ice-r1))`;   // the colours of the glow under the cursor
+}
+// In the overview the card sits at the bottom, just right of the buttons on the stake; elsewhere it uses the CSS place.
+function placeCoach(){
+  if(coachStep!==1||single){coach.style.left=coach.style.bottom=coach.style.maxWidth='';return;}
+  const r=[document.getElementById('glWrap'),document.getElementById('orderWrap'),document.getElementById('freeBtn'),document.getElementById('about')].map(n=>n&&n.getBoundingClientRect().right||0);
+  const left=Math.max(...r)+28, map=document.getElementById('map').getBoundingClientRect();
+  coach.style.left=left+'px'; coach.style.bottom='66px';
+  coach.style.maxWidth=map.width&&map.left>left?`min(32ch,${Math.round(map.left-left-24)}px)`:'';   // it stops before the map
+}
+addEventListener('resize',()=>{if(coachStep===1)placeCoach();});
+function coachText(title,text,done){
+  coach.hidden=false;
+  coach.querySelector('strong').textContent='4 / 4 · '+title;
+  coach.querySelector('p').textContent=text;
+  document.getElementById('coachNext').hidden=!done;
+}
+function guidedStep(n){
+  clearTimeout(demoTimer);coachStep=n;document.body.classList.add('in-intro');
+  if(n===1){
+    if(!cmpSel.Landmark.size)cmpSel.Landmark.add('prime');
+    coachText('Compare','Click a block to compare it, for example the glowing one. On the left you can switch to other glaciers and views.',false);
+    placeCoach();
+    requestAnimationFrame(()=>{
+      if(coachStep!==1)return;
+      const old={...cam}, room=coachRoomCam();
+      cam=room; applyCam(); const b=pickShineBlock(); cam=old; applyCam();
+      // closer to the glowing block: it moves to the middle of the free space between the legend and the card
+      const card=coach.getBoundingClientRect(), lg=document.getElementById('legend').getBoundingClientRect();
+      const k=room.k*3.2, c=P(b.cur.x+b.w/2,b.cur.y+b.dp/2,b.e/2), T={x:W*0.55,y:(lg.bottom+card.top)/2};
+      const to={...room,k,x:c[0]-(T.x-W/2)/k,y:c[1]-(T.y-H/2)/k};
+      // the buttons light up first; only then the view moves in to the block, and it starts to pulse
+      shineStart(null);
+      shineWait=setTimeout(()=>{
+        if(coachStep!==1)return;
+        coachPad=true; animate(new Map(),to,null,reduced?1:1100);
+        shineBlock=b; shineB0=performance.now();
+      },reduced?0:2600);
+    });
+  }
+}
+document.getElementById('coachNext').onclick=endCoach;
+document.getElementById('coachSkip').onclick=endCoach;
+document.querySelectorAll('.skip-intro').forEach(b=>b.addEventListener('click',()=>skip.click()));
+// in the overview, the first click anywhere (a block, a button, a menu, the ground) ends the intro
+document.addEventListener('pointerdown',e=>{if(coachStep&&!coach.contains(e.target))endCoach();},true);
 
 // ---------- Start ----------
 setMap(gl); setMarks(orderOpts); setMarks(glOpts);
